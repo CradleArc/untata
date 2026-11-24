@@ -1,0 +1,33 @@
+---
+import { t } from '../i18n/index.js';
+
+const { lang = 'en' } = Astro.props;
+---
+
+<footer class="footer">
+  <p class="footer-disclaimer">{t(lang, 'footer.disclaimer')}</p>
+  <div class="footer-bottom">
+    <div class="footer-links">
+      <button type="button" class="footer-link-btn" data-policy="privacy">{t(lang, 'footer.privacy')}</button>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <button type="button" class="footer-link-btn" data-policy="terms">{t(lang, 'footer.terms')}</button>
+    </div>
+    <p>{t(lang, 'footer.rights')}</p>
+  </div>
+</footer>
+
+<script>
+  function setupFooterPolicy() {
+    document.querySelectorAll('.footer-link-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget;
+        const type = target && target.getAttribute('data-policy');
+        if (type) {
+          window.dispatchEvent(new CustomEvent('open-policy', { detail: type }));
+        }
+      });
+    });
+  }
+  setupFooterPolicy();
+  document.addEventListener('astro:page-load', setupFooterPolicy);
+</script>

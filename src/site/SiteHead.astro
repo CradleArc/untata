@@ -1,0 +1,74 @@
+---
+/**
+ * 统一的 <head>。两个语言版本、文章页共用，避免 SEO 元信息各写各的。
+ */
+import { ClientRouter } from 'astro:transitions';
+import { localeOf } from '../i18n/index.js';
+
+const {
+  lang = 'en',
+  title,
+  description,
+  canonical,
+  alternates = [],
+  ogType = 'website',
+  publishedAt = null,
+} = Astro.props;
+
+const htmlLang = localeOf(lang).htmlLang;
+const OG_LOCALE = { en: 'en_US', zh: 'zh_CN', 'zh-TW': 'zh_TW', ja: 'ja_JP' };
+const ogLocale = OG_LOCALE[lang] || 'en_US';
+---
+
+<ClientRouter />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#141923" />
+
+<!-- Favicons -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+<script is:inline>
+  if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(regs) {
+      for (var i = 0; i < regs.length; i++) {
+        regs[i].unregister();
+      }
+    });
+  }
+</script>
+
+<!-- Primary -->
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+
+{/* 语言互指：让搜索引擎知道两份内容是一篇文章的两种语言，而不是重复内容 */}
+{alternates.map((alt) => (
+  <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+))}
+
+<!-- Open Graph -->
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content="Untata" />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content="https://untata.reheart.fun/apple-touch-icon.png" />
+{publishedAt && <meta property="article:published_time" content={publishedAt} />}
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonical} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content="https://untata.reheart.fun/apple-touch-icon.png" />
+
+<!-- Google Site Verification -->
+<meta name="google-site-verification" content="DgGfcofJ6ivLPKW-xssgt13MhOSuQ_WHB8bfEgyyzXY" />
+
+<slot />

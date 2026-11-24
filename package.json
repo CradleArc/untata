@@ -1,0 +1,23 @@
+{
+  "name": "untata",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && wrangler pages deploy dist --project-name=untata",
+    "dev:pages": "npm run build && wrangler pages dev dist",
+    "db:local": "wrangler d1 execute untata --local --file=./schema.sql",
+    "db:remote": "wrangler d1 execute untata --remote --file=./schema.sql"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "astro": "^7.3.5",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}

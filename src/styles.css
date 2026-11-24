@@ -1,0 +1,14 @@
+/* ==========================================================================
+   Untata Web 样式入口
+   亲密关系陪审推演实验室：基线 + 顶栏 + 动效 + 舞台 + 词场 + 抽屉 + 归档
+   ========================================================================== */
+
+@import './styles/base.css';
+@import './styles/animations.css';
+@import './styles/header.css';
+@import './styles/stage.css';
+@import './styles/crowd.css';
+@import './styles/drawer.css';
+@import './styles/archive.css';
+@import './styles/share.css';
+@import './styles/policy.css';

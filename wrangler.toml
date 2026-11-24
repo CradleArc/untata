@@ -1,0 +1,15 @@
+name = "untata"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-01-01"
+
+# Create the database with:
+#   wrangler d1 create untata
+# then paste its id below.
+[[d1_databases]]
+binding = "DB"
+database_name = "untata"
+database_id = "c65daf7b-7b9d-4dd8-9d39-7e3fb458c9db"
+
+# Set the voter hash salt in production:
+#   wrangler pages secret put VOTER_SALT
+# Local development can put VOTER_SALT in .dev.vars.

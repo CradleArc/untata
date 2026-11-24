@@ -1,0 +1,15 @@
+/* ==========================================================================
+   Untata — 陪审推演剧场样式总汇 (Jury System Bundle)
+   已按领域职责拆解为独立子模块：
+   - animations.css: 核心动效与时序
+   - crowd.css: 词场与共识暗流 (CrowdCanvas & Word Particles)
+   - stage.css: 连续原位演化舞台 (Continuous Stage Surface)
+   - drawer.css: 往期共识抽屉侧边栏 (Slide-over Drawer)
+   - archive.css: 往期共识档案库 (/cases)
+   ========================================================================== */
+
+@import './animations.css';
+@import './crowd.css';
+@import './stage.css';
+@import './drawer.css';
+@import './archive.css';

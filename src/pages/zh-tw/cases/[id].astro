@@ -1,0 +1,39 @@
+---
+import App from '../../../App.jsx';
+import SiteHead from '../../../site/SiteHead.astro';
+import SiteFooter from '../../../site/SiteFooter.astro';
+import { casesAlternates, SITE } from '../../../lib/seo.js';
+import { getAllCases } from '../../../jury/cases.js';
+
+export function getStaticPaths() {
+  const cases = getAllCases();
+  return cases.map((c) => ({
+    params: { id: c.id },
+    props: { caseItem: c },
+  }));
+}
+
+const lang = 'zh-TW';
+const { caseItem } = Astro.props;
+const loc = caseItem.locales[lang] || caseItem.locales.en;
+const title = `${loc.question} · Untata`;
+const description = `Untata 關係共識 CASE #${caseItem.caseNumber}：${loc.question} 寫下你聽到的原話，查看真實群體共識分布。`;
+const canonical = `${SITE}/zh-tw/cases/${caseItem.id}`;
+---
+
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <SiteHead
+      lang={lang}
+      title={title}
+      description={description}
+      canonical={canonical}
+      alternates={casesAlternates(caseItem.id)}
+    />
+  </head>
+  <body class="page-home">
+    <App client:load transition:persist="main-app" lang={lang} initialCaseId={caseItem.id} />
+    <SiteFooter lang={lang} />
+  </body>
+</html>

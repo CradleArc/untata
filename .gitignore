@@ -1,0 +1,25 @@
+# Astro & Build Output
+.astro/
+dist/
+
+# Cloudflare Wrangler & Serverless
+.wrangler/
+
+# Dependencies
+node_modules/
+
+# Environment Variables & Secrets (never commit)
+.dev.vars
+.env
+.env.*
+.env*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# System & IDE
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,45 @@
+---
+import App from '../../App.jsx';
+import SiteHead from '../../site/SiteHead.astro';
+import SiteFooter from '../../site/SiteFooter.astro';
+import { HOME_META, homeAlternates, SITE } from '../../lib/seo.js';
+import { getTodayCase } from '../../jury/cases.js';
+
+const lang = 'ja';
+const meta = HOME_META[lang];
+const canonical = `${SITE}/ja/`;
+const initialCaseId = getTodayCase().id;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <SiteHead
+      lang={lang}
+      title={meta.title}
+      description={meta.description}
+      canonical={canonical}
+      alternates={homeAlternates()}
+    />
+    <meta name="keywords" content={meta.keywords} />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'Untata',
+        url: canonical,
+        description: meta.description,
+        applicationCategory: 'LifestyleApplication',
+        operatingSystem: 'All',
+        inLanguage: 'ja',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        publisher: { '@type': 'Organization', name: 'Untata' },
+      })}
+    />
+  </head>
+  <body class="page-home">
+    <App client:load transition:persist="main-app" lang={lang} initialCaseId={initialCaseId} />
+    <SiteFooter lang={lang} />
+  </body>
+</html>

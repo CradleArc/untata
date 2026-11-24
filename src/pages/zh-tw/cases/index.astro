@@ -1,0 +1,29 @@
+---
+import CaseArchive from '../../../jury/CaseArchive.jsx';
+import SiteHead from '../../../site/SiteHead.astro';
+import SiteFooter from '../../../site/SiteFooter.astro';
+import { casesAlternates, SITE } from '../../../lib/seo.js';
+import { t } from '../../../i18n/index.js';
+
+const lang = 'zh-TW';
+const title = `${t(lang, 'archives.title')} · Untata`;
+const description = t(lang, 'archives.desc');
+const canonical = `${SITE}/zh-tw/cases`;
+---
+
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <SiteHead
+      lang={lang}
+      title={title}
+      description={description}
+      canonical={canonical}
+      alternates={casesAlternates()}
+    />
+  </head>
+  <body class="page-archive">
+    <CaseArchive client:load lang={lang} />
+    <SiteFooter lang={lang} />
+  </body>
+</html>
