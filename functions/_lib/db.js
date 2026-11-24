@@ -1,6 +1,7 @@
 const BUCKETS = [
   'o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'o9', 'o10',
-  'o11', 'o12', 'o13', 'o14', 'custom'
+  'o11', 'o12', 'o13', 'o14', 'o15', 'o16', 'o17', 'o18', 'o19', 'o20',
+  'o21', 'o22', 'custom',
 ];
 
 export async function hashVoter(voterId, salt) {
@@ -44,5 +45,33 @@ export async function upsertVote(env, { day, caseId, locale = 'en', bucketId, la
        created_at = excluded.created_at`
   )
     .bind(day, caseId, locale || 'en', bucketId, labelId, voterHash, Math.floor(Date.now() / 1000))
+    .run();
+}
+
+export async function recordCustomLine(env, { caseId, locale = 'en', category, normalizedText, sampleText }) {
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare(
+    `INSERT INTO custom_lines (case_id, locale, category, normalized_text, sample_text, hits, nominated, status, updated_at)
+     VALUES (?, ?, ?, ?, ?, 1, 0, 'pending', ?)
+     ON CONFLICT(case_id, locale, normalized_text)
+     DO UPDATE SET
+       hits = custom_lines.hits + 1,
+       updated_at = excluded.updated_at`
+  )
+    .bind(caseId, locale || 'en', category, normalizedText, sampleText, now)
+    .run();
+}
+
+export async function nominateCustomLine(env, { caseId, locale = 'en', category, normalizedText, sampleText }) {
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare(
+    `INSERT INTO custom_lines (case_id, locale, category, normalized_text, sample_text, hits, nominated, status, updated_at)
+     VALUES (?, ?, ?, ?, ?, 1, 1, 'pending', ?)
+     ON CONFLICT(case_id, locale, normalized_text)
+     DO UPDATE SET
+       nominated = custom_lines.nominated + 1,
+       updated_at = excluded.updated_at`
+  )
+    .bind(caseId, locale || 'en', category, normalizedText, sampleText, now)
     .run();
 }

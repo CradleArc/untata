@@ -2,14 +2,11 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getCategoryName, getCategoryTags } from './categories.js';
 import { getCaseById, getTodayCase } from './cases.js';
 import { classify } from '../lib/classify.js';
-import { fetchTally, submitVote } from '../lib/api.js';
+import { fetchTally, nominateLine, submitVote } from '../lib/api.js';
 import { t } from '../i18n/index.js';
 import { buildLexicon } from './modules/words.js';
 import {
   getOrCreateVoterId,
-  readAnswer,
-  writeAnswer,
-  isValidSaved,
 } from './modules/storage.js';
 import CrowdCanvas from './components/CrowdCanvas.jsx';
 import ShareModal from './components/ShareModal.jsx';
@@ -18,7 +15,7 @@ import ShareModal from './components/ShareModal.jsx';
 // 单一真理来源 (Single Source of Truth)
 // 共识场展示的核心选项数量：修改此处数字一键全局响应式生效
 // ==========================================================================
-export const CONSENSUS_TOP_LIMIT = 10;
+export const CONSENSUS_TOP_LIMIT = 6;
 
 const NUMBER_LOCALE = {
   en: 'en-US',
@@ -59,6 +56,8 @@ export default function JuryStage({
   const [tallyData, setTallyData] = useState(null);
   const [sync, setSync] = useState('loading');
   const [submitState, setSubmitState] = useState('idle');
+  const [nominated, setNominated] = useState(false);
+  const [echoedIds, setEchoedIds] = useState(() => new Set());
   const [shareOpen, setShareOpen] = useState(false);
 
   const headingRef = useRef(null);
@@ -91,12 +90,10 @@ export default function JuryStage({
       if (!initialCaseId && !controlledCaseId && data.caseId && data.caseId !== caseItem.id) {
         const nextCase = getCaseById(data.caseId);
         setCaseItem(nextCase);
-        const nextSaved = readAnswer(nextCase.id, lang);
         if (!interactedRef.current) {
-          const valid = isValidSaved(nextSaved, nextCase, lang);
-          setAnswer(valid ? nextSaved : null);
-          setStage(valid ? 'result' : 'ask');
-          setInputValue(valid ? nextSaved.text || '' : '');
+          setAnswer(null);
+          setStage('ask');
+          setInputValue('');
         }
       }
 
@@ -107,39 +104,29 @@ export default function JuryStage({
     }
   }, [caseItem.id, initialCaseId, controlledCaseId, lang]);
 
-  // 同步外部受控 caseId
+  // 同步外部受控 caseId：每次切换题目都从纯净提问态开始
   useEffect(() => {
     if (controlledCaseId && controlledCaseId !== caseItem.id) {
       const nextCase = getCaseById(controlledCaseId);
       setCaseItem(nextCase);
       interactedRef.current = false;
-      const saved = readAnswer(nextCase.id, lang);
-      if (isValidSaved(saved, nextCase, lang)) {
-        setAnswer(saved);
-        setStage('result');
-        setInputValue(saved.text || '');
-      } else {
-        setStage('ask');
-        setAnswer(null);
-        setInputValue('');
-      }
+      setStage('ask');
+      setAnswer(null);
+      setInputValue('');
       setTallyData(null);
       setSubmitState('idle');
       loadTally();
     }
   }, [controlledCaseId, caseItem.id, lang, loadTally]);
 
-  // 初始化答卷与本地缓存恢复（支持多语言物理隔离与切换响应）
+  // 初始化舞台：不缓存历史作答，每次打开/刷新均以纯净提问态开始
   useEffect(() => {
     voterIdRef.current = getOrCreateVoterId();
 
-    const isLangSwitch = lastLangRef.current !== lang;
     lastLangRef.current = lang;
 
-    let hasSwitched = false;
     try {
       if (typeof window !== 'undefined' && sessionStorage.getItem('untata.lang.switched') === 'true') {
-        hasSwitched = true;
         sessionStorage.removeItem('untata.lang.switched');
       }
     } catch {
@@ -149,28 +136,15 @@ export default function JuryStage({
     const current = targetInitialId ? getCaseById(targetInitialId) : getTodayCase();
     if (current.id !== caseItem.id) setCaseItem(current);
 
-    // 语种切换或显式跨文化圈跳转后，强制降落到「待输入（ask 态）」：
-    // 用户明确跨越文化圈，以干净的输入场域聚焦当前语种核心题目，不再自动回填历史答卷
-    if (isLangSwitch || hasSwitched) {
+    const urlStage = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('stage') : null;
+    if (urlStage === 'result') {
+      const demoAnswer = { id: 'o1', bucketId: 'o1', text: locale.options[0]?.text || '', lang };
+      setAnswer(demoAnswer);
+      setStage('result');
+    } else {
       setAnswer(null);
       setStage('ask');
       setInputValue('');
-    } else {
-      const saved = readAnswer(current.id, lang);
-      const urlStage = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('stage') : null;
-      if (isValidSaved(saved, current, lang)) {
-        setAnswer(saved);
-        setStage('result');
-        setInputValue(saved.text || '');
-      } else if (urlStage === 'result') {
-        const demoAnswer = { id: 'o1', bucketId: 'o1', text: locale.options[0]?.text || '', lang };
-        setAnswer(demoAnswer);
-        setStage('result');
-      } else {
-        setAnswer(null);
-        setStage('ask');
-        setInputValue('');
-      }
     }
 
     loadTally();
@@ -205,6 +179,7 @@ export default function JuryStage({
   }, [displayTally, locale.options, lang]);
 
   const bucketId = answer?.bucketId || answer?.id || null;
+  const isCustom = bucketId === 'custom';
   const matchedOption = useMemo(() => {
     if (!bucketId || !locale?.options) return null;
     return locale.options.find((opt) => opt.id === bucketId) || null;
@@ -219,17 +194,26 @@ export default function JuryStage({
   const topRows = useMemo(() => {
     if (!tally.rows || tally.rows.length === 0) return [];
 
-    // 排除已在中央作为主焦点 Hero 呈现的自身选项，避免自身重复出现产生 11 项的困惑
+    // 排除已在中央作为主焦点 Hero 呈现的自身选项，避免自身重复出现
     const otherRows = tally.rows.filter((r) => r.id !== bucketId);
 
     const sorted = [...otherRows].sort((a, b) => {
       if (b.votes !== a.votes) return b.votes - a.votes;
-      return 0;
+      return Math.random() - 0.5;
     });
 
     const SATELLITE_LIMIT = Math.max(1, CONSENSUS_TOP_LIMIT - 1);
     return sorted.slice(0, SATELLITE_LIMIT);
   }, [tally.rows, bucketId]);
+
+  // 每次进入结果态随机生成有机错落偏移，让每个人看到的星丛位置都独一无二
+  const satelliteOffsets = useMemo(() => {
+    if (stage !== 'result') return [];
+    return topRows.map(() => ({
+      x: Math.round((Math.random() - 0.5) * 44),
+      y: Math.round((Math.random() - 0.5) * 26),
+    }));
+  }, [stage, topRows]);
 
   const topTags = useMemo(
     () => topRows.map((r) => r.tag).filter(Boolean),
@@ -314,17 +298,29 @@ export default function JuryStage({
 
   const askTotal = tallyData?.total;
   const countLabel =
-    askTotal === 1
-      ? t(lang, 'ask.countOne')
-      : askTotal != null
-        ? t(lang, 'ask.count', { count: numberFormatter.format(askTotal) })
-        : '—';
+    askTotal == null
+      ? '—'
+      : askTotal < 10
+        ? t(lang, 'state.early')
+        : t(lang, 'ask.count', { count: numberFormatter.format(askTotal) });
+
+  const resultStatement = isCustom
+    ? t(lang, 'result.customLine')
+    : lang === 'zh'
+      ? `${selectedPct}% 的人也听到过类似的话`
+      : lang === 'zh-TW'
+        ? `${selectedPct}% 的人也聽過類似的話`
+        : lang === 'ja'
+          ? `${selectedPct}% の人も同じ言葉を経験`
+          : `${selectedPct}% of people heard a line like this`;
 
   const doSubmit = (rawText, matchedOptionId = null) => {
     const text = rawText.trim();
     if (!text) return;
 
     interactedRef.current = true;
+    setNominated(false);
+    setEchoedIds(new Set());
     requestSeq.current += 1;
     const requestId = requestSeq.current;
 
@@ -388,7 +384,6 @@ export default function JuryStage({
           lang,
         };
         setAnswer(serverAnswer);
-        writeAnswer(caseItem.id, serverAnswer, lang);
         setSubmitState('ready');
       })
       .catch(() => {
@@ -406,10 +401,47 @@ export default function JuryStage({
   const handleResetStage = () => {
     setStage('ask');
     setSubmitState('idle');
+    setNominated(false);
+    setEchoedIds(new Set());
     setTimeout(() => {
       inputRef.current?.focus();
     }, 50);
   };
+
+  const handleToggleEcho = (rowId) => {
+    setEchoedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(rowId)) {
+        next.delete(rowId);
+      } else {
+        next.add(rowId);
+      }
+      return next;
+    });
+  };
+
+  const handleNominate = async () => {
+    if (nominated || !answer?.text) return;
+    setNominated(true);
+    try {
+      await nominateLine({ caseId: caseItem.id, locale: lang, text: answer.text });
+    } catch {
+      // 静默兜底，不打断当前情绪流
+    }
+  };
+
+  const handleSelectCrowdTag = useCallback(
+    (tagText) => {
+      if (isResult || !tagText) return;
+      const matched = locale?.options?.find(
+        (opt) => opt.tag === tagText || stripQuotes(opt.text) === tagText
+      );
+      const nextText = matched ? stripQuotes(matched.text) : tagText;
+      setInputValue(nextText);
+      inputRef.current?.focus();
+    },
+    [isResult, locale]
+  );
 
   return (
     <div className={`mirror-stage ${isResult ? 'is-result' : 'is-ask'}`}>
@@ -422,15 +454,16 @@ export default function JuryStage({
         tags={isResult ? [matchedTag, ...topTags].filter(Boolean) : currentTags}
         relevantTags={isResult ? [matchedTag, ...topTags].filter(Boolean) : currentTags}
         matchedTag={matchedTag}
+        onSelectTag={handleSelectCrowdTag}
       />
 
       <div className={`stage-surface ${isResult ? 'is-resolved' : 'is-asking'}`}>
-        {/* 顶部元信息（期数、已验证人数，纯净零标签） */}
+        {/* 顶部元信息（期数 + 统一实时统计胶囊） */}
         <div className="stage-top-meta">
           <span className="stage-issue">
             {t(lang, 'ask.issue', { n: caseItem.caseNumber })}
           </span>
-          <span className="stage-count">
+          <span className="mirror-stat-pill">
             {countLabel}
           </span>
         </div>
@@ -502,62 +535,67 @@ export default function JuryStage({
               </div>
             </form>
           ) : (
-            <div className="stage-resolved-core">
+            <div className={`stage-resolved-core ${isCustom ? 'is-custom-result' : ''}`}>
               {/* 原话蜕变大字与归属提示 */}
               <div className="resolved-quote-container">
-                <span className="resolved-kicker">
-                  {t(lang, 'result.yourLine')} · {category}
-                </span>
+                <div className="resolved-meta-row">
+                  <span className="resolved-kicker">
+                    {t(lang, 'result.yourLine')} · {category}
+                  </span>
+                  <span className="mirror-stat-pill">
+                    {countLabel}
+                  </span>
+                </div>
                 <h2 className="resolved-quote">{displayQuote}</h2>
               </div>
 
-              {/* 中央纯净共识大数字（高品味衬线排印，只展示当前命中的核心共识比例） */}
-              <div className="typographic-focal-void">
-                <div
-                  className="consensus-hero-pct"
-                  aria-label={`${selectedPct}%`}
-                >
-                  <span className="hero-pct-num">{selectedPct}</span>
-                  <span className="hero-pct-sign">%</span>
+              {/* 中央纯净共识大数字（仅在命中预设共识桶时展示，未命中时避免误导性 0%） */}
+              {!isCustom && (
+                <div className="typographic-focal-void">
+                  <div
+                    className="consensus-hero-pct"
+                    aria-label={`${selectedPct}%`}
+                  >
+                    <span className="hero-pct-num">{selectedPct}</span>
+                    <span className="hero-pct-sign">%</span>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* 共识辅助提示 */}
               <div className="resolved-consensus-subline">
-                <span className="subline-statement">
-                  {lang === 'zh'
-                    ? `${selectedPct}% 的人也听到过类似的话`
-                    : lang === 'zh-TW'
-                      ? `${selectedPct}% 的人也聽過類似的話`
-                      : lang === 'ja'
-                        ? `${selectedPct}% の人も同じ言葉を経験`
-                        : `${selectedPct}% of people heard a line like this`}
-                </span>
-                <span className="subline-divider" aria-hidden="true">·</span>
-                <span className="subline-count">{countLabel}</span>
+                <span className="subline-statement">{resultStatement}</span>
               </div>
 
-              {/* 星丛回响共识场（深空错落排布，左比例+右文字，梯级灰度） */}
+              {/* 星丛回响共识场（平等散落呈现大家写下的话，承接背景向心汇聚） */}
               <div className="constellation-orbit-field">
                 {topRows.map((row, index) => {
                   const isUserChoice = row.id === bucketId;
+                  const isEchoed = echoedIds.has(row.id);
                   const rowPct = Math.round(row.pct);
-                  // 阶梯式星等灰度：Tier 1~4 阶梯递进，但底色依然保持清晰可见度
-                  const tierLevel = isUserChoice || index === 0 ? 1 : index <= 2 ? 2 : index <= 5 ? 3 : 4;
+                  const offset = satelliteOffsets[index] || { x: 0, y: 0 };
                   return (
-                    <div
+                    <button
                       key={row.id}
-                      style={{ '--slot-idx': index }}
-                      className={`constellation-satellite tier-${tierLevel} ${isUserChoice ? 'is-user-choice' : ''}`}
+                      type="button"
+                      style={{
+                        '--slot-idx': index,
+                        '--x-offset': `${offset.x}px`,
+                        '--y-offset': `${offset.y}px`,
+                      }}
+                      className={`constellation-satellite ${isUserChoice ? 'is-user-choice' : ''} ${isEchoed ? 'is-echoed' : ''}`}
+                      onClick={() => handleToggleEcho(row.id)}
+                      aria-pressed={isEchoed}
                     >
                       <span className="satellite-pct">
                         {rowPct}%
                         {isUserChoice && <span className="satellite-you-tag">YOU</span>}
+                        {isEchoed && <span className="satellite-echo-tag">+1</span>}
                       </span>
                       <span className="satellite-quote">
-                        {row.text || row.tag}
+                        {stripQuotes(row.text || row.tag)}
                       </span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -573,6 +611,17 @@ export default function JuryStage({
                   <span aria-hidden="true">←</span>
                   <span>{t(lang, 'result.change')}</span>
                 </button>
+
+                {isCustom && answer?.text && (
+                  <button
+                    type="button"
+                    className={`stage-action-nominate ${nominated ? 'is-nominated' : ''}`}
+                    onClick={handleNominate}
+                    disabled={nominated}
+                  >
+                    <span>{t(lang, nominated ? 'result.nominated' : 'result.nominate')}</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -611,15 +660,7 @@ export default function JuryStage({
         lang={lang}
         quote={displayQuote}
         pct={selectedPct}
-        statement={
-          lang === 'zh'
-            ? `${selectedPct}% 的人也听到过类似的话`
-            : lang === 'zh-TW'
-              ? `${selectedPct}% 的人也聽過類似的話`
-              : lang === 'ja'
-                ? `${selectedPct}% の人も同じ言葉を経験`
-                : `${selectedPct}% of people heard a line like this`
-        }
+        statement={resultStatement}
         countLabel={countLabel}
         category={category}
         topRows={topRows}

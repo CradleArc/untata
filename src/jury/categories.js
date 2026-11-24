@@ -1,13 +1,24 @@
-import zh from './locales/zh.js';
-import zhTW from './locales/zh-TW.js';
-import ja from './locales/ja.js';
-import en from './locales/en.js';
+import zhEx from './locales/zh/ex.js';
+import zhCrush from './locales/zh/crush.js';
+import zhConflict from './locales/zh/conflict.js';
+
+import zhTWEx from './locales/zh-TW/ex.js';
+import zhTWCrush from './locales/zh-TW/crush.js';
+import zhTWConflict from './locales/zh-TW/conflict.js';
+
+import jaEx from './locales/ja/ex.js';
+import jaCrush from './locales/ja/crush.js';
+import jaConflict from './locales/ja/conflict.js';
+
+import enEx from './locales/en/ex.js';
+import enCrush from './locales/en/crush.js';
+import enConflict from './locales/en/conflict.js';
 
 export const CATEGORIES_BY_LANG = {
-  zh,
-  'zh-TW': zhTW,
-  ja,
-  en,
+  zh: { ex: zhEx, crush: zhCrush, conflict: zhConflict },
+  'zh-TW': { ex: zhTWEx, crush: zhTWCrush, conflict: zhTWConflict },
+  ja: { ex: jaEx, crush: jaCrush, conflict: jaConflict },
+  en: { ex: enEx, crush: enCrush, conflict: enConflict },
 };
 
 export const CATEGORY_IDS = ['ex', 'crush', 'conflict'];

@@ -40,6 +40,6 @@ const initialCaseId = getTodayCase().id;
   </head>
   <body class="page-home">
     <App client:load transition:persist="main-app" lang={lang} initialCaseId={initialCaseId} />
-    <SiteFooter lang={lang} />
+    <SiteFooter lang={lang} showPolicyLinks={false} />
   </body>
 </html>

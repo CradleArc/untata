@@ -19,10 +19,14 @@ export default function CrowdCanvas({
   tags = [],
   relevantTags = [],
   matchedTag = '',
+  onSelectTag = null,
 }) {
   const canvasRef = useRef(null);
   const shockwaveRef = useRef({ radius: 0, maxRadius: 850, active: false, alpha: 0 });
   const particlesRef = useRef([]);
+  const hoveredIndexRef = useRef(-1);
+  const onSelectTagRef = useRef(onSelectTag);
+  onSelectTagRef.current = onSelectTag;
   const fieldResolvedRef = useRef(fieldResolved);
   fieldResolvedRef.current = fieldResolved;
   const matchedTagRef = useRef(matchedTag);
@@ -101,10 +105,20 @@ export default function CrowdCanvas({
     let animationId = null;
     let isVisible = true;
 
-    // 严格按当前分类物理隔离词库池（杜绝前任/暧昧/冷战跨大类混杂）
+    // 严格按当前分类物理隔离词库池（杜绝前任/暧昧/冷战跨大类混杂），并全局去重
     const categoryPool = getCategoryTags(categoryId, lang);
     const pool = Array.isArray(categoryPool) && categoryPool.length > 0 ? categoryPool : getAllTags(lang);
-    const categoryTags = Array.isArray(tags) && tags.length > 0 ? tags : pool.slice(0, 10);
+    const rawCategoryTags = Array.isArray(tags) && tags.length > 0 ? tags : pool.slice(0, 10);
+    const uniqueCategoryTags = Array.from(new Set(rawCategoryTags.filter(Boolean)));
+    const seenTexts = new Set(uniqueCategoryTags);
+    const uniqueAmbientTags = [];
+    for (let i = 0; i < pool.length; i += 1) {
+      const item = pool[i];
+      if (item && !seenTexts.has(item)) {
+        seenTexts.add(item);
+        uniqueAmbientTags.push(item);
+      }
+    }
 
     let width = 0;
     let height = 0;
@@ -133,106 +147,97 @@ export default function CrowdCanvas({
 
       const particles = [];
       const avoidCx = width / 2;
-      const avoidCy = height * 0.45;
-      const avoidRx = Math.min(width * 0.46, 520);
-      const avoidRy = width < 600 ? 200 : 220;
+      const avoidCy = height * 0.46;
+      const avoidRx = width < 600 ? Math.min(width * 0.45, 250) : Math.min(width * 0.44, 410);
+      const avoidRy = width < 600 ? 210 : 245;
 
-      // 空间对称平衡生成函数：确保左右两侧与上下四周均匀展布，查重防重叠
-      function generateBalancedPosition(index, total, existing) {
-        const zone = index % 4; // 0: 左翼, 1: 右翼, 2: 顶部微光区, 3: 底部微光区
-        const minDist = width < 600 ? 55 : 75;
+      // 四象限均匀分布生成函数：保证左上/右上/左下/右下均衡展布，避让中央输入区与已有粒子
+      function generateBalancedPosition(index, existing) {
+        const quadrant = index % 4; // 0: 左上, 1: 右上, 2: 左下, 3: 右下
+        const isLeft = quadrant === 0 || quadrant === 2;
+        const isTop = quadrant === 0 || quadrant === 1;
+        const padX = width < 600 ? 48 : 88;
+        const padYTop = 80;
+        const padYBot = 76;
+
+        const minX = isLeft ? padX : width * 0.54;
+        const maxX = isLeft ? width * 0.46 : Math.max(width * 0.56, width - padX);
+        const minY = isTop ? padYTop : height * 0.54;
+        const maxY = isTop ? height * 0.46 : Math.max(height * 0.56, height - padYBot);
+
+        const minDist = width < 600 ? 68 : 105;
         const minDistSq = minDist * minDist;
 
-        for (let attempt = 0; attempt < 12; attempt += 1) {
-          let sx, sy;
-          if (zone === 0) {
-            sx = Math.random() * (width * 0.34);
-            sy = height * 0.12 + Math.random() * (height * 0.76);
-          } else if (zone === 1) {
-            sx = width * 0.66 + Math.random() * (width * 0.34);
-            sy = height * 0.12 + Math.random() * (height * 0.76);
-          } else if (zone === 2) {
-            sx = width * 0.08 + Math.random() * (width * 0.84);
-            sy = Math.random() * (height * 0.26);
-          } else {
-            sx = width * 0.08 + Math.random() * (width * 0.84);
-            sy = height * 0.74 + Math.random() * (height * 0.24);
-          }
+        let fallbackPos = {
+          x: minX + Math.random() * Math.max(10, maxX - minX),
+          y: minY + Math.random() * Math.max(10, maxY - minY),
+        };
+
+        for (let attempt = 0; attempt < 24; attempt += 1) {
+          let sx = minX + Math.random() * Math.max(10, maxX - minX);
+          let sy = minY + Math.random() * Math.max(10, maxY - minY);
 
           const edx = sx - avoidCx;
           const edy = sy - avoidCy;
           if ((edx * edx) / (avoidRx * avoidRx) + (edy * edy) / (avoidRy * avoidRy) < 1.0) {
-            sx = edx >= 0 ? avoidCx + avoidRx * (1.05 + Math.random() * 0.2) : avoidCx - avoidRx * (1.05 + Math.random() * 0.2);
-            sy = edy >= 0 ? avoidCy + avoidRy * (1.05 + Math.random() * 0.2) : avoidCy - avoidRy * (1.05 + Math.random() * 0.2);
+            const angle = Math.atan2(edy / avoidRy, edx / avoidRx);
+            const pushScale = 1.08 + Math.random() * 0.25;
+            sx = avoidCx + Math.cos(angle) * avoidRx * pushScale;
+            sy = avoidCy + Math.sin(angle) * avoidRy * pushScale;
+            sx = Math.max(padX, Math.min(width - padX, sx));
+            sy = Math.max(padYTop, Math.min(height - padYBot, sy));
           }
+
+          fallbackPos = { x: sx, y: sy };
 
           let overlaps = false;
           if (existing && existing.length > 0) {
             for (let k = 0; k < existing.length; k += 1) {
               const dx = sx - existing[k].x;
               const dy = sy - existing[k].y;
-              if ((dx * dx) / 1.4 + dy * dy < minDistSq) {
+              if ((dx * dx) / 1.5 + dy * dy < minDistSq) {
                 overlaps = true;
                 break;
               }
             }
           }
 
-          if (!overlaps || attempt === 11) {
+          if (!overlaps) {
             return { x: sx, y: sy };
           }
         }
-        return { x: 0, y: 0 };
+        return fallbackPos;
       }
 
-      // 1. 注入与当前选项 100% 对应的专属 Tag 粒子（当前大类共识词）
-      for (let i = 0; i < categoryTags.length; i += 1) {
-        const text = categoryTags[i];
-        const isMatched = text === matchedTag;
-        const depth = 2; // 近景
-        const fontSize = width < 600 ? 12.5 : 14;
-        const baseAlpha = isMatched ? 0.45 : 0.34;
-        const dirX = i % 2 === 0 ? 1 : -1;
-        const vx = (0.04 + (i % 3) * 0.015) * dirX;
-        const vy = (Math.random() - 0.5) * 0.02;
-
-        const pos = generateBalancedPosition(i, categoryTags.length, particles);
-
-        particles.push({
+      // 合并去重后的全部词条，按景深分层渲染（同屏零重复）
+      const allUniqueTags = [
+        ...uniqueCategoryTags.map((text, idx) => ({
           text,
-          x: pos.x,
-          y: pos.y,
-          homeX: pos.x,
-          homeY: pos.y,
-          startX: pos.x,
-          startY: pos.y,
-          targetX: pos.x,
-          targetY: pos.y,
-          vx,
-          vy,
-          fontSize,
-          depth,
-          baseAlpha,
-          isRelevant: true,
-          isMatched,
-          isConverging: false,
-          isDispersing: false,
-          pulseOffset: Math.random() * Math.PI * 2,
-        });
-      }
+          isRelevant: idx < 10,
+        })),
+        ...uniqueAmbientTags.map((text) => ({
+          text,
+          isRelevant: false,
+        })),
+      ];
 
-      // 2. 注入环境暗流漫游粒子（100% 局限于当前大类词库池）
-      const AMBIENT_COUNT = width < 600 ? 24 : 36;
-      for (let i = 0; i < AMBIENT_COUNT; i += 1) {
-        const text = pool[(i + categoryTags.length) % pool.length];
-        const depth = i % 2; // 远景深/中景
-        const fontSize = depth === 0 ? 11 : 12;
-        const baseAlpha = depth === 0 ? 0.16 : 0.24;
-        const dirX = (i + categoryTags.length) % 2 === 0 ? 1 : -1;
+      for (let i = 0; i < allUniqueTags.length; i += 1) {
+        const { text, isRelevant } = allUniqueTags[i];
+        const isMatched = text === matchedTag;
+        const depth = isRelevant ? (i % 3 === 0 ? 1 : 2) : i % 2;
+        const fontSize = depth === 2 ? (width < 600 ? 12 : 13) : depth === 1 ? 12 : 11.5;
+        const baseAlpha = isMatched
+          ? 0.65
+          : depth === 2
+            ? 0.56
+            : depth === 1
+              ? 0.34
+              : 0.24;
+        const dirX = i % 2 === 0 ? 1 : -1;
         const vx = (0.03 + depth * 0.015) * dirX;
         const vy = (Math.random() - 0.5) * 0.018;
 
-        const pos = generateBalancedPosition(i + categoryTags.length, AMBIENT_COUNT + categoryTags.length, particles);
+        const pos = generateBalancedPosition(i, particles);
 
         particles.push({
           text,
@@ -249,8 +254,8 @@ export default function CrowdCanvas({
           fontSize,
           depth,
           baseAlpha,
-          isRelevant: false,
-          isMatched: false,
+          isRelevant,
+          isMatched,
           isConverging: false,
           isDispersing: false,
           pulseOffset: Math.random() * Math.PI * 2,
@@ -262,16 +267,12 @@ export default function CrowdCanvas({
       // 仅切换语言：保持所有粒子的物理坐标 (x, y)、漂浮速度与航向 100% 连贯！
       // 仅原地替换粒子的文字内容，深空粒子绝对不发生跳帧换位
       lastLangRef.current = lang;
+      const mergedUnique = [...uniqueCategoryTags, ...uniqueAmbientTags];
       const particles = particlesRef.current;
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
-        if (p.isRelevant) {
-          const newWord = categoryTags[i % categoryTags.length];
-          if (newWord) p.text = newWord;
-        } else {
-          const newWord = pool[(i + categoryTags.length) % pool.length];
-          if (newWord) p.text = newWord;
-        }
+        const newWord = mergedUnique[i];
+        if (newWord) p.text = newWord;
       }
     }
 
@@ -279,6 +280,49 @@ export default function CrowdCanvas({
       isVisible = !document.hidden;
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
+
+    function findHoveredParticle(clientX, clientY) {
+      if (fieldResolvedRef.current) return -1;
+      const rect = canvas.getBoundingClientRect();
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
+      const particles = particlesRef.current;
+
+      for (let i = particles.length - 1; i >= 0; i -= 1) {
+        const p = particles[i];
+        const halfW = Math.max(46, p.text.length * p.fontSize * 0.42);
+        const halfH = Math.max(16, p.fontSize * 1.15);
+        if (Math.abs(mx - p.x) <= halfW && Math.abs(my - p.y) <= halfH) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    const onPointerMove = (e) => {
+      const idx = findHoveredParticle(e.clientX, e.clientY);
+      hoveredIndexRef.current = idx;
+      canvas.style.cursor = idx >= 0 ? 'pointer' : '';
+    };
+
+    const onPointerLeave = () => {
+      hoveredIndexRef.current = -1;
+      canvas.style.cursor = '';
+    };
+
+    const onCanvasClick = (e) => {
+      const idx = findHoveredParticle(e.clientX, e.clientY);
+      if (idx >= 0) {
+        const p = particlesRef.current[idx];
+        if (p?.text && onSelectTagRef.current) {
+          onSelectTagRef.current(p.text);
+        }
+      }
+    };
+
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerleave', onPointerLeave);
+    canvas.addEventListener('click', onCanvasClick);
 
     // 动画循环
     let lastTime = performance.now();
@@ -312,9 +356,9 @@ export default function CrowdCanvas({
       }
 
       const safeCx = width / 2;
-      const safeCy = height * 0.45;
-      const safeRx = Math.min(width * 0.46, 520);
-      const safeRy = width < 600 ? 200 : 220;
+      const safeCy = height * 0.46;
+      const safeRx = width < 600 ? Math.min(width * 0.45, 250) : Math.min(width * 0.44, 410);
+      const safeRy = width < 600 ? 210 : 245;
 
       const particles = particlesRef.current;
       const isResolved = fieldResolvedRef.current;
@@ -399,7 +443,7 @@ export default function CrowdCanvas({
             ctx.font = `500 ${p.fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = `rgba(226, 232, 240, ${ambientAlpha})`;
+            ctx.fillStyle = `rgba(186, 220, 240, ${ambientAlpha})`;
             ctx.fillText(p.text, p.x, p.y);
           }
         } else {
@@ -410,12 +454,14 @@ export default function CrowdCanvas({
               p.x = p.startX + (p.targetX - p.startX) * disperseEase;
               p.y = p.startY + (p.targetY - p.startY) * disperseEase;
 
-              // 透明度柔和恢复至 baseAlpha
+              // 透明度柔和恢复至 baseAlpha（近景暖象牙白 / 远景冷雾蓝分层）
               const alphaFactor = Math.min(1, disperseProgress * 1.5);
               ctx.font = `500 ${p.fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif`;
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillStyle = `rgba(226, 232, 240, ${p.baseAlpha * alphaFactor})`;
+              ctx.fillStyle = p.isRelevant
+                ? `rgba(250, 245, 235, ${p.baseAlpha * alphaFactor})`
+                : `rgba(186, 220, 240, ${p.baseAlpha * alphaFactor})`;
               ctx.fillText(p.text, p.x, p.y);
             } else {
               // 弥散到位，无缝转入自然漫游
@@ -424,15 +470,23 @@ export default function CrowdCanvas({
               p.y = p.targetY;
             }
           } else {
-            // 深空轻缓漫游，物理避让中央输入框，提供回忆线索
+            // 严格隔离中央圆形/椭圆安全区：任何语料不得进入中央提问与输入区
             const edx = p.x - safeCx;
             const edy = p.y - safeCy;
             const normDistSq = (edx * edx) / (safeRx * safeRx) + (edy * edy) / (safeRy * safeRy);
             if (normDistSq < 1.0) {
               const distNorm = Math.sqrt(normDistSq) || 0.001;
-              const push = (1.0 - distNorm) * 0.08;
-              p.vx += (edx / (safeRx * distNorm)) * push * dt;
-              p.vy += (edy / (safeRy * distNorm)) * push * dt;
+              // 软推力改变航向 + 边界外推，确保词条沿安全环外侧平滑绕行
+              const angle = Math.atan2(edy / safeRy, edx / safeRx);
+              p.x = safeCx + Math.cos(angle) * safeRx * 1.01;
+              p.y = safeCy + Math.sin(angle) * safeRy * 1.01;
+              const nx = Math.cos(angle);
+              const ny = Math.sin(angle);
+              const dot = p.vx * nx + p.vy * ny;
+              if (dot < 0) {
+                p.vx -= 1.8 * dot * nx;
+                p.vy -= 1.8 * dot * ny;
+              }
             }
 
             p.vx *= Math.pow(0.96, dt);
@@ -446,8 +500,11 @@ export default function CrowdCanvas({
               p.vy = (p.vy / currentSpd) * 0.07;
             }
 
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
+            const isHovered = hoveredIndexRef.current === i;
+            if (!isHovered) {
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+            }
 
             // 粒子间极柔和防叠微推（仅在近距离 < 68px 时轻柔化解，绝无弹跳）
             for (let j = i + 1; j < particles.length; j += 1) {
@@ -468,18 +525,68 @@ export default function CrowdCanvas({
               }
             }
 
-            if (p.x < -80) p.x = width + 40;
-            if (p.x > width + 80) p.x = -40;
-            if (p.y < -30) p.y = height + 20;
-            if (p.y > height + 30) p.y = -20;
+            // 柔和边界回弹：避免任何词条被屏幕左右边缘截断
+            const edgePadX = width < 600 ? 64 : 108;
+            const edgePadYTop = 82;
+            const edgePadYBot = 78;
+            if (p.x < edgePadX) {
+              p.x = edgePadX;
+              p.vx = Math.abs(p.vx);
+            } else if (p.x > width - edgePadX) {
+              p.x = width - edgePadX;
+              p.vx = -Math.abs(p.vx);
+            }
+            if (p.y < edgePadYTop) {
+              p.y = edgePadYTop;
+              p.vy = Math.abs(p.vy);
+            } else if (p.y > height - edgePadYBot) {
+              p.y = height - edgePadYBot;
+              p.vy = -Math.abs(p.vy);
+            }
 
-            // 弥散期间，环境粒子透明度柔和升回 1.0
+            // 三层 Z 轴景深渲染：近景为微磨砂玻璃胶囊（与全站统一体系），中远景为清透浮动原话
             const ambientFade = disperseProgress < 1 ? 0.22 + 0.78 * disperseProgress : 1.0;
-            ctx.font = `500 ${p.fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif`;
+            const drawAlpha = isHovered ? 0.96 : p.baseAlpha * ambientFade;
+            ctx.save();
+            ctx.font = `${isHovered ? 500 : 400} ${p.fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = `rgba(226, 232, 240, ${p.baseAlpha * ambientFade})`;
+
+            if (p.depth === 2 || isHovered) {
+              const metrics = ctx.measureText(p.text);
+              const padX = 14;
+              const pillW = metrics.width + padX * 2;
+              const pillH = p.fontSize + 14;
+              const rx = p.x - pillW / 2;
+              const ry = p.y - pillH / 2;
+              const r = pillH / 2;
+
+              ctx.beginPath();
+              ctx.roundRect(rx, ry, pillW, pillH, r);
+              if (isHovered) {
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+                ctx.shadowColor = 'rgba(245, 158, 11, 0.24)';
+                ctx.shadowBlur = 14;
+              } else {
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.035 * ambientFade})`;
+                ctx.strokeStyle = `rgba(255, 255, 255, ${0.11 * ambientFade})`;
+              }
+              ctx.lineWidth = 1;
+              ctx.fill();
+              ctx.stroke();
+            }
+
+            ctx.shadowBlur = 0;
+            if (isHovered) {
+              ctx.fillStyle = 'rgba(254, 243, 199, 0.98)';
+            } else {
+              ctx.fillStyle = p.isRelevant
+                ? `rgba(248, 250, 252, ${drawAlpha})`
+                : `rgba(186, 220, 248, ${drawAlpha})`;
+            }
             ctx.fillText(p.text, p.x, p.y);
+            ctx.restore();
           }
         }
       }
@@ -491,6 +598,9 @@ export default function CrowdCanvas({
       if (animationId) cancelAnimationFrame(animationId);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
+      canvas.removeEventListener('click', onCanvasClick);
     };
   }, [categoryId, lang]);
 

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
 import { getContext } from '../../functions/_lib/context.js';
 import { classify } from './classify.js';
+import { cleanSampleText, isSafeCandidateText, normalizeCustomText } from './custom-lines.js';
 import { validateCase } from '../jury/modules/schema.js';
 import { registerDynamicCases, getAllCases, CASES_SEED as casesSeed } from '../jury/cases.js';
 
@@ -16,7 +17,8 @@ const dbPath = path.resolve(dbDir, 'dev-d1.sqlite');
 const schemaPath = path.resolve(rootDir, 'schema.sql');
 const BUCKETS = [
   'o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'o9', 'o10',
-  'o11', 'o12', 'o13', 'o14', 'custom'
+  'o11', 'o12', 'o13', 'o14', 'o15', 'o16', 'o17', 'o18', 'o19', 'o20',
+  'o21', 'o22', 'custom',
 ];
 
 let dbInstance = null;
@@ -106,6 +108,23 @@ function recordVote({ day, caseId, bucketId, labelId, voterHash }) {
   // Background sync to remote Cloudflare D1 if accessible
   const remoteSql = `INSERT INTO votes (day, case_id, bucket_id, label_id, voter_hash, created_at) VALUES ('${day}', '${caseId}', '${bucketId}', ${labelId ? `'${labelId}'` : 'NULL'}, '${voterHash}', ${now}) ON CONFLICT(case_id, voter_hash) DO UPDATE SET day = excluded.day, bucket_id = excluded.bucket_id, label_id = excluded.label_id, created_at = excluded.created_at;`;
   exec(`npx wrangler d1 execute untata --remote --command="${remoteSql.replace(/"/g, '\\"')}"`, { cwd: rootDir }, () => {});
+}
+
+function recordLocalCustomLine({ caseId, locale = 'en', category, normalizedText, sampleText, nominate = false }) {
+  const db = getDb();
+  const now = Math.floor(Date.now() / 1000);
+  const stmt = db.prepare(
+    nominate
+      ? `INSERT INTO custom_lines (case_id, locale, category, normalized_text, sample_text, hits, nominated, status, updated_at)
+         VALUES (?, ?, ?, ?, ?, 1, 1, 'pending', ?)
+         ON CONFLICT(case_id, locale, normalized_text)
+         DO UPDATE SET nominated = custom_lines.nominated + 1, updated_at = excluded.updated_at`
+      : `INSERT INTO custom_lines (case_id, locale, category, normalized_text, sample_text, hits, nominated, status, updated_at)
+         VALUES (?, ?, ?, ?, ?, 1, 0, 'pending', ?)
+         ON CONFLICT(case_id, locale, normalized_text)
+         DO UPDATE SET hits = custom_lines.hits + 1, updated_at = excluded.updated_at`
+  );
+  stmt.run(caseId, locale || 'en', category, normalizedText, sampleText, now);
 }
 
 export function d1DevPlugin() {
@@ -245,6 +264,15 @@ export function d1DevPlugin() {
 
               const voterHash = crypto.createHash('sha256').update(`${voterId || 'anon'}:untata-local-salt`).digest('hex');
               recordVote({ day, caseId: caseItem.id, bucketId, labelId, voterHash });
+              if (isCustom && bucketId === 'custom' && isSafeCandidateText(text)) {
+                recordLocalCustomLine({
+                  caseId: caseItem.id,
+                  locale: locale || 'en',
+                  category: caseItem.category,
+                  normalizedText: normalizeCustomText(text),
+                  sampleText: cleanSampleText(text),
+                });
+              }
               const tally = queryTally(day, caseItem.id);
 
               res.statusCode = 200;
@@ -265,6 +293,58 @@ export function d1DevPlugin() {
               res.end(JSON.stringify({ error: 'VOTE_UNAVAILABLE' }));
             }
           });
+          return;
+        }
+
+        if (url.pathname === '/api/nominate' && req.method === 'POST') {
+          let body = '';
+          req.on('data', (chunk) => { body += chunk; });
+          req.on('end', () => {
+            try {
+              const { caseId, locale, text } = JSON.parse(body || '{}');
+              if (typeof text !== 'string' || !isSafeCandidateText(text)) {
+                res.statusCode = 400;
+                res.setHeader('Content-Type', 'application/json');
+                res.end(JSON.stringify({ error: 'INVALID_TEXT' }));
+                return;
+              }
+              const { caseItem } = getContext(new Date(), caseId);
+              recordLocalCustomLine({
+                caseId: caseItem.id,
+                locale: locale || 'en',
+                category: caseItem.category,
+                normalizedText: normalizeCustomText(text),
+                sampleText: cleanSampleText(text),
+                nominate: true,
+              });
+              res.statusCode = 200;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ ok: true }));
+            } catch (err) {
+              res.statusCode = 500;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ error: 'NOMINATE_UNAVAILABLE' }));
+            }
+          });
+          return;
+        }
+
+        if (url.pathname === '/api/custom-lines' && req.method === 'GET') {
+          try {
+            const db = getDb();
+            const locale = url.searchParams.get('locale');
+            const minHits = Math.max(1, Number(url.searchParams.get('minHits')) || 1);
+            const rows = locale
+              ? db.prepare('SELECT * FROM custom_lines WHERE locale = ? AND hits >= ? ORDER BY hits DESC, nominated DESC, updated_at DESC LIMIT 100').all(locale, minHits)
+              : db.prepare('SELECT * FROM custom_lines WHERE hits >= ? ORDER BY hits DESC, nominated DESC, updated_at DESC LIMIT 100').all(minHits);
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ items: rows || [] }));
+          } catch (err) {
+            res.statusCode = 500;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ error: 'FAILED_TO_FETCH_CUSTOM_LINES' }));
+          }
           return;
         }
 

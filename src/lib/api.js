@@ -51,3 +51,11 @@ export function submitVote({ optionId, voterId, text, locale, caseId }) {
     body: JSON.stringify(payload),
   });
 }
+
+export function nominateLine({ caseId, locale, text }) {
+  return request('/api/nominate', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ caseId, locale, text }),
+  });
+}

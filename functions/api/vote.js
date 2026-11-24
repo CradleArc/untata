@@ -1,6 +1,7 @@
 import { classify } from '../../src/lib/classify.js';
+import { cleanSampleText, isSafeCandidateText, normalizeCustomText } from '../../src/lib/custom-lines.js';
 import { getContext } from '../_lib/context.js';
-import { getTally, hashVoter, upsertVote } from '../_lib/db.js';
+import { getTally, hashVoter, recordCustomLine, upsertVote } from '../_lib/db.js';
 import { error, json } from '../_lib/http.js';
 
 const LOCALES = new Set(['en', 'zh', 'zh-TW', 'ja']);
@@ -71,6 +72,20 @@ export async function onRequestPost({ request, env }) {
       labelId,
       voterHash,
     });
+
+    if (isCustom && bucketId === 'custom' && isSafeCandidateText(text)) {
+      try {
+        await recordCustomLine(env, {
+          caseId: caseItem.id,
+          locale: safeLocale,
+          category: caseItem.category,
+          normalizedText: normalizeCustomText(text),
+          sampleText: cleanSampleText(text),
+        });
+      } catch (e) {
+        console.warn('custom_lines record skipped', e);
+      }
+    }
 
     const tally = await getTally(env, day, caseItem.id, safeLocale);
     return json({

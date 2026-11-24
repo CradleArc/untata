@@ -6,7 +6,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  pointer-events: none;
+  pointer-events: auto;
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
@@ -25,6 +25,7 @@
 
 /* 结果态：保留四周微光星尘，上下柔和边缘淡出，绝无单侧遮挡 */
 .crowd-field.is-resolved {
+  pointer-events: none;
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
@@ -100,6 +101,10 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  pointer-events: auto;
   z-index: 0;
+}
+
+.crowd-field.is-resolved .crowd-canvas {
+  pointer-events: none;
 }

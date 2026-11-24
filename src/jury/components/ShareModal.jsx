@@ -2,6 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n/index.js';
 import { getCategoryName } from '../categories.js';
 
+function stripQuotes(str) {
+  return String(str || '').replace(/[“”"'‘’「」『』]/g, '').trim();
+}
+
 export default function ShareModal({
   isOpen,
   onClose,
@@ -41,24 +45,25 @@ export default function ShareModal({
   const locale = caseItem.locales?.[lang] || caseItem.locales?.en || {};
   const questionText = locale.question || caseItem.question || '';
   const displayCategory = category || getCategoryName(caseItem.category, lang);
+  const isCustom = bucketId === 'custom';
 
-  // 纯前端原生高分辨率 1:1 视界镜像海报生成 (1080 x 1440 2x Retina)
+  // 纯前端原生高分辨率 4:5 竖屏镜像海报生成 (1080 x 1350，适配 Reddit / 手机端舒适阅读)
   const handleSaveImage = async () => {
     setGenerating(true);
     try {
       const canvas = document.createElement('canvas');
       const width = 1080;
-      const height = 1440;
+      const height = 1350;
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      // 1. 底色与深空穹顶径向渐变
-      const bgGrad = ctx.createRadialGradient(width / 2, 280, 60, width / 2, height / 2, 850);
-      bgGrad.addColorStop(0, '#121c33');
-      bgGrad.addColorStop(0.5, '#070a13');
-      bgGrad.addColorStop(1, '#030508');
+      // 1. 底色与清透暮蓝光场（与主站统一亮度与色温）
+      const bgGrad = ctx.createRadialGradient(width / 2, 160, 60, width / 2, height / 2, 920);
+      bgGrad.addColorStop(0, '#1c2f52');
+      bgGrad.addColorStop(0.52, '#10192d');
+      bgGrad.addColorStop(1, '#090f1d');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
@@ -111,27 +116,26 @@ export default function ShareModal({
       ctx.lineTo(width - 88, 142);
       ctx.stroke();
 
-      // 5. 核心问题情境 (Question)
-      const questionText = locale.question || '';
+      // 5. 核心问题情境 (Question：第一视觉，最大字号)
       ctx.fillStyle = '#ffffff';
-      ctx.font = '500 28px "Songti SC", "Source Han Serif SC", Georgia, serif';
+      ctx.font = '400 34px "Songti SC", "Source Han Serif SC", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.shadowColor = 'rgba(255, 255, 255, 0.16)';
       ctx.shadowBlur = 16;
 
-      let questionEndY = 205;
-      if (questionText.length > 28) {
-        ctx.fillText(questionText.slice(0, 28), width / 2, 192);
-        ctx.fillText(questionText.slice(28), width / 2, 230);
-        questionEndY = 230;
+      let questionEndY = 210;
+      if (questionText.length > 26) {
+        ctx.fillText(questionText.slice(0, 26), width / 2, 196);
+        ctx.fillText(questionText.slice(26), width / 2, 240);
+        questionEndY = 240;
       } else {
-        ctx.fillText(questionText, width / 2, 205);
-        questionEndY = 205;
+        ctx.fillText(questionText, width / 2, 210);
+        questionEndY = 210;
       }
       ctx.shadowBlur = 0;
 
       // 问题下方微细琥珀金流光线
-      const dividerY = questionEndY + 22;
+      const dividerY = questionEndY + 26;
       const qGrad = ctx.createLinearGradient(width / 2 - 30, 0, width / 2 + 30, 0);
       qGrad.addColorStop(0, 'transparent');
       qGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.6)');
@@ -139,122 +143,96 @@ export default function ShareModal({
       ctx.fillStyle = qGrad;
       ctx.fillRect(width / 2 - 30, dividerY, 60, 1.5);
 
-      // 6. Kicker: 你写下的 · 前任
-      const kickerY = dividerY + 38;
-      const kickerText = `${t(lang, 'result.yourLine')} · ${displayCategory}`;
-      ctx.fillStyle = '#f59e0b';
-      ctx.font = '600 17px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.letterSpacing = '0.2em';
+      // 6. Hero Quote 回答原话（第二视觉，适中字号紧承题目）
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
+      ctx.font = '400 28px "Songti SC", "Source Han Serif SC", Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText(kickerText.toUpperCase(), width / 2, kickerY);
 
-      // 7. Hero Quote 原话大字
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '400 38px "Songti SC", "Source Han Serif SC", Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.22)';
-      ctx.shadowBlur = 24;
-
-      let quoteY = kickerY + 50;
-      let rawQuote = quote;
+      let quoteY = dividerY + 64;
+      let rawQuote = stripQuotes(quote);
       if (rawQuote.length > 28) {
         ctx.fillText(rawQuote.slice(0, 28), width / 2, quoteY);
-        ctx.fillText(rawQuote.slice(28), width / 2, quoteY + 44);
-        quoteY += 44;
+        ctx.fillText(rawQuote.slice(28), width / 2, quoteY + 38);
+        quoteY += 38;
       } else {
         ctx.fillText(rawQuote, width / 2, quoteY);
       }
-      ctx.shadowBlur = 0;
 
-      // 8. Hero 百分比大字 (100%)
-      const pctY = quoteY + 115;
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '400 110px "Songti SC", "Source Han Serif SC", Georgia, serif';
+      // 8. Hero 百分比大字（仅在命中预设共识桶时展示，custom 不显示误导性 0%）
+      let sublineY = quoteY + 58;
+      if (!isCustom) {
+        const pctY = quoteY + 115;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '400 108px "Songti SC", "Source Han Serif SC", Georgia, serif';
+        ctx.textAlign = 'center';
+
+        const pctNumStr = String(pct);
+        const numWidth = ctx.measureText(pctNumStr).width;
+        const startX = width / 2 - 16;
+        ctx.fillText(pctNumStr, startX, pctY);
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = '400 46px "Songti SC", "Source Han Serif SC", Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('%', startX + numWidth / 2 + 6, pctY - 36);
+        sublineY = pctY + 52;
+      }
+
+      // 9. 副标（与 Web 结果页保持完全一致，countLabel 独立置于顶部胶囊）
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
+      ctx.font = '400 20px "Songti SC", "Source Han Serif SC", Georgia, serif';
       ctx.textAlign = 'center';
-      
-      const pctNumStr = String(pct);
-      const numWidth = ctx.measureText(pctNumStr).width;
-      
-      // 居中排布数字与 %
-      const startX = width / 2 - 16;
-      ctx.fillText(pctNumStr, startX, pctY);
+      ctx.fillText(statement, width / 2, sublineY);
 
-      // % 符号使用琥珀金
-      ctx.fillStyle = '#f59e0b';
-      ctx.font = '400 48px "Songti SC", "Source Han Serif SC", Georgia, serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('%', startX + numWidth / 2 + 6, pctY - 38);
+      // 10. 手机/Reddit 友好型极简细线共识行（Top 3，去框线留足呼吸感）
+      const cardX = 96;
+      const cardW = width - 192;
+      const rowH = 96;
+      const startY = Math.max(sublineY + 72, 720);
 
-      // 9. 副标：100% 的人也听到过类似的话 · 今日已有 4 条回答
-      const sublineY = pctY + 50;
-      ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
-      ctx.font = '400 19px "Songti SC", "Source Han Serif SC", Georgia, serif';
-      ctx.textAlign = 'center';
-      const fullSubline = `${statement}  ·  ${countLabel}`;
-      ctx.fillText(fullSubline, width / 2, sublineY);
-      ctx.fillText(fullSubline, width / 2, sublineY);
-
-      // 9. 4-3-2 星丛卫星群落
-      // 预设 9 颗星丛在 1080 宽度下的三行居中坐标与适宜宽度
-      const satelliteSlots = [
-        // 第一行 4 颗
-        { x: 190, y: 645, w: 180 },
-        { x: 425, y: 645, w: 180 },
-        { x: 655, y: 645, w: 180 },
-        { x: 890, y: 645, w: 180 },
-        // 第二行 3 颗
-        { x: 275, y: 840, w: 220 },
-        { x: 540, y: 840, w: 220 },
-        { x: 805, y: 840, w: 220 },
-        // 第三行 2 颗
-        { x: 390, y: 1035, w: 260 },
-        { x: 690, y: 1035, w: 260 },
-      ];
-
-      topRows.slice(0, 9).forEach((row, index) => {
-        const slot = satelliteSlots[index];
-        if (!slot) return;
-
+      topRows.slice(0, 3).forEach((row, index) => {
+        const y = startY + index * rowH;
         const isUserChoice = row.id === bucketId;
         const rowPct = Math.round(row.pct || 0);
-        const tierLevel = isUserChoice || index === 0 ? 1 : index <= 2 ? 2 : index <= 5 ? 3 : 4;
-        const opacity = tierLevel === 1 ? 1 : tierLevel === 2 ? 0.84 : tierLevel === 3 ? 0.68 : 0.52;
 
-        // 百分比
-        ctx.fillStyle = isUserChoice ? '#f59e0b' : `rgba(255, 255, 255, ${opacity})`;
-        ctx.font = '500 26px "Songti SC", "Source Han Serif SC", Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${rowPct}%`, slot.x, slot.y);
-
-        // 原话引用
-        ctx.fillStyle = `rgba(226, 232, 240, ${opacity * 0.95})`;
-        ctx.font = '400 18px "Songti SC", "Source Han Serif SC", Georgia, serif';
-        
-        let text = row.text || row.tag || '';
-        // 自动折行或截断以防溢出
-        if (text.length > 14) {
-          ctx.fillText(text.slice(0, 13), slot.x, slot.y + 30);
-          const secondLine = text.length > 26 ? text.slice(13, 25) + '…' : text.slice(13);
-          ctx.fillText(secondLine, slot.x, slot.y + 54);
-        } else {
-          ctx.fillText(text, slot.x, slot.y + 32);
+        if (index > 0) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cardX, y);
+          ctx.lineTo(cardX + cardW, y);
+          ctx.stroke();
         }
+
+        // 左侧百分比
+        ctx.fillStyle = isUserChoice ? '#f59e0b' : '#fbbf24';
+        ctx.font = '500 30px "Songti SC", "Source Han Serif SC", Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${rowPct}%`, cardX, y + 58);
+
+        // 右侧完整原话（去除冗余外层引号）
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
+        ctx.font = '400 22px "Songti SC", "Source Han Serif SC", Georgia, serif';
+        ctx.textAlign = 'right';
+        const rawText = stripQuotes(row.text || row.tag || '');
+        const text = rawText.length > 26 ? `${rawText.slice(0, 25)}…` : rawText;
+        ctx.fillText(text, cardX + cardW, y + 56);
       });
 
-      // 10. 底部分割线与品牌域名
+      // 11. 底部分割线与品牌域名
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.beginPath();
-      ctx.moveTo(88, 1270);
-      ctx.lineTo(width - 88, 1270);
+      ctx.moveTo(88, height - 115);
+      ctx.lineTo(width - 88, height - 115);
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
       ctx.font = '400 19px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('UNTATA · 记录关系中的真实原话', 88, 1320);
+      ctx.fillText(`UNTATA · ${t(lang, 'share.title')}`, 88, height - 66);
 
       ctx.textAlign = 'right';
-      ctx.fillText('untata.reheart.fun', width - 88, 1320);
+      ctx.fillText('untata.reheart.fun', width - 88, height - 66);
 
       // 导出并唤起系统原生分享或下载
       canvas.toBlob(async (blob) => {
@@ -346,27 +324,24 @@ export default function ShareModal({
             <div className="share-card-question-divider" aria-hidden="true" />
           </div>
 
-          {/* 主页结果 1:1 镜像视界 */}
+          {/* 主页结果 1:1 镜像视界：问题直承回答，去掉冗余标签 */}
           <div className="share-card-body">
-            <span className="share-card-kicker">
-              {t(lang, 'result.yourLine')} · {displayCategory}
-            </span>
-            <h2 className="share-card-hero-quote">{quote}</h2>
+            <h2 className="share-card-hero-quote">{stripQuotes(quote)}</h2>
 
-            <div className="share-card-hero-pct">
-              <span className="pct-num">{pct}</span>
-              <span className="pct-sign">%</span>
-            </div>
+            {!isCustom && (
+              <div className="share-card-hero-pct">
+                <span className="pct-num">{pct}</span>
+                <span className="pct-sign">%</span>
+              </div>
+            )}
 
             <div className="share-card-subline">
               <span>{statement}</span>
-              <span aria-hidden="true">·</span>
-              <span>{countLabel}</span>
             </div>
 
-            {/* 星丛回响共识场 4-3-2 聚落 */}
+            {/* 极简细线群体共识列表（Top 3，去框线留足呼吸感） */}
             <div className="share-card-satellites">
-              {topRows.map((row, index) => {
+              {topRows.slice(0, 3).map((row, index) => {
                 const isUserChoice = row.id === bucketId;
                 const rowPct = Math.round(row.pct || 0);
                 const tierLevel = isUserChoice || index === 0 ? 1 : index <= 2 ? 2 : index <= 5 ? 3 : 4;
@@ -376,7 +351,7 @@ export default function ShareModal({
                     className={`share-satellite-node tier-${tierLevel} ${isUserChoice ? 'is-user-choice' : ''}`}
                   >
                     <span className="share-satellite-pct">{rowPct}%</span>
-                    <span className="share-satellite-quote">{row.text || row.tag}</span>
+                    <span className="share-satellite-quote">{stripQuotes(row.text || row.tag)}</span>
                   </div>
                 );
               })}
@@ -385,7 +360,7 @@ export default function ShareModal({
 
           {/* 底部印记 */}
           <div className="share-card-footer">
-            <span>UNTATA 关系原话记录</span>
+            <span>UNTATA · {t(lang, 'share.title')}</span>
             <span className="share-card-domain">untata.reheart.fun</span>
           </div>
         </div>

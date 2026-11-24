@@ -29,3 +29,20 @@ CREATE TABLE IF NOT EXISTS cases (
 
 CREATE INDEX IF NOT EXISTS cases_date_idx
   ON cases (publish_date);
+
+-- Untata · anonymized custom line frequency pool for semi-automatic consensus curation
+CREATE TABLE IF NOT EXISTS custom_lines (
+  case_id         TEXT NOT NULL,
+  locale          TEXT NOT NULL DEFAULT 'en',
+  category        TEXT NOT NULL,
+  normalized_text TEXT NOT NULL,
+  sample_text     TEXT NOT NULL,
+  hits            INTEGER NOT NULL DEFAULT 1,
+  nominated       INTEGER NOT NULL DEFAULT 0,
+  status          TEXT NOT NULL DEFAULT 'pending',
+  updated_at      INTEGER NOT NULL,
+  PRIMARY KEY (case_id, locale, normalized_text)
+);
+
+CREATE INDEX IF NOT EXISTS custom_lines_rank_idx
+  ON custom_lines (locale, status, hits DESC, nominated DESC);

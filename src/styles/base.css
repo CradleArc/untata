@@ -1,10 +1,10 @@
 :root {
-  /* ── 晶莹透彻深空穹顶与星尘琥珀 (Crystal Twilight & Luminous Starlight) ── */
-  --bg: #070a12;
-  --bg-deep: #030508;
-  --bg-raise: #0e1524;
-  --bg-surface: rgba(255, 255, 255, 0.035);
-  --bg-surface-elevated: rgba(255, 255, 255, 0.06);
+  /* ── 清透镜像微光 (Airy Crystal Mirror & Warm Amber Accent) ── */
+  --bg: #11192b;
+  --bg-deep: #0d1322;
+  --bg-raise: #182338;
+  --bg-surface: rgba(255, 255, 255, 0.055);
+  --bg-surface-elevated: rgba(255, 255, 255, 0.09);
 
   --snow: #f8fafc;
   --snow-80: rgba(248, 250, 252, 0.88);
@@ -58,13 +58,13 @@ body {
   font-family: var(--sans);
   color: var(--snow);
   background-color: var(--bg-deep);
-  background-image: 
-    /* 顶部通透天光：纯净湛蓝晨曦光幕，极度清澈，无灰阶浊色 */
-    radial-gradient(110% 60% at 50% -8%, rgba(56, 115, 218, 0.22) 0%, rgba(28, 65, 140, 0.10) 40%, transparent 80%),
-    /* 中央舞台微温透亮辉光 */
-    radial-gradient(700px 380px at 50% 44%, rgba(245, 158, 11, 0.035) 0%, transparent 70%),
-    /* 深空透彻基底：从清澈墨蓝过渡至纯净曜黑，层次分明，绝不发灰发浊 */
-    radial-gradient(130% 90% at 50% 12%, #0e1626 0%, #080d17 55%, #04060a 100%);
+  background-image:
+    /* 顶部清透天光：干净的浅蓝微光，拉开上下明暗纵深 */
+    radial-gradient(90% 48% at 50% -4%, rgba(96, 165, 250, 0.20) 0%, rgba(56, 189, 248, 0.06) 45%, transparent 76%),
+    /* 中央共振核微光：托起同心环与玻璃胶囊的层次 */
+    radial-gradient(48% 42% at 50% 45%, rgba(59, 130, 246, 0.12) 0%, transparent 74%),
+    /* 立体基底：中央通透深蓝过渡至四周深邃夜色 */
+    radial-gradient(120% 105% at 50% 44%, #172642 0%, #0d1526 54%, #060a14 100%);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   position: relative;
@@ -114,7 +114,6 @@ h5 {
   font-size: 11px;
   color: var(--snow-40);
   letter-spacing: 0.004em;
-  border-top: 1px solid var(--line);
 }
 
 .footer-disclaimer {
