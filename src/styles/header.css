@@ -200,6 +200,18 @@
     padding: 0 16px;
   }
 
+  .site-mark {
+    gap: 8px;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+  }
+
+  .site-mark-glyph {
+    width: 18px;
+    height: 18px;
+  }
+
   .site-actions {
     gap: 6px;
   }
@@ -207,12 +219,14 @@
   .site-nav-archives {
     padding: 5px 11px;
     font-size: 11.5px;
+    white-space: nowrap;
   }
 
   .site-lang {
     padding: 5px 10px;
     font-size: 11.5px;
     gap: 5px;
+    white-space: nowrap;
   }
 
   .site-lang-full {
@@ -221,6 +235,32 @@
 
   .site-lang-short {
     display: inline-block;
+  }
+}
+
+@media (max-width: 374px) {
+  .site-header {
+    padding: 0 12px;
+  }
+
+  .site-mark {
+    gap: 6px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+
+  .site-actions {
+    gap: 5px;
+  }
+
+  .site-nav-archives {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .site-lang {
+    padding: 5px 8px;
+    font-size: 11px;
   }
 }
 

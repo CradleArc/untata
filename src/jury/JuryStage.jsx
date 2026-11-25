@@ -590,7 +590,6 @@ export default function JuryStage({
                   onClick={handleResetStage}
                   disabled={submitState === 'submitting'}
                 >
-                  <span aria-hidden="true">←</span>
                   <span>{t(lang, 'result.change')}</span>
                 </button>
 
@@ -609,24 +608,9 @@ export default function JuryStage({
                   type="button"
                   className="stage-action-share"
                   onClick={() => setShareOpen(true)}
-                  aria-label={t(lang, 'result.share')}
+                  aria-label={t(lang, 'result.inviteOthers')}
                 >
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                    <polyline points="16 6 12 2 8 6" />
-                    <line x1="12" y1="2" x2="12" y2="15" />
-                  </svg>
-                  <span>{isEarlyRoom ? t(lang, 'result.inviteOthers') : t(lang, 'result.share')}</span>
+                  <span>{t(lang, 'result.inviteOthers')}</span>
                 </button>
               </div>
             </div>

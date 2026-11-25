@@ -57,7 +57,7 @@ export const messages = {
     'result.tomorrow': 'A new question tomorrow.',
     'result.exploreArchives': 'Explore past cases',
     'header.language': 'Language',
-    'header.guide': 'How to play',
+    'header.guide': 'About',
     'header.archives': 'Archives',
     'archives.title': 'Past Consensus',
     'archives.desc': 'Recorded relationship lines and their public consensus distributions.',
