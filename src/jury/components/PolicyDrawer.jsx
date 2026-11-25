@@ -58,6 +58,15 @@ export default function PolicyDrawer({
           <div className="policy-tab-group" role="tablist">
             <button
               type="button"
+              className={`policy-tab-btn ${activeTab === 'guide' ? 'is-active' : ''}`}
+              onClick={() => setActiveTab('guide')}
+              role="tab"
+              aria-selected={activeTab === 'guide'}
+            >
+              {t(lang, 'header.guide')}
+            </button>
+            <button
+              type="button"
               className={`policy-tab-btn ${activeTab === 'privacy' ? 'is-active' : ''}`}
               onClick={() => setActiveTab('privacy')}
               role="tab"

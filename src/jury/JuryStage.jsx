@@ -304,15 +304,18 @@ export default function JuryStage({
         ? t(lang, 'state.early')
         : t(lang, 'ask.count', { count: numberFormatter.format(askTotal) });
 
+  const isEarlyRoom = tally.total > 0 && tally.total < 10;
   const resultStatement = isCustom
     ? t(lang, 'result.customLine')
-    : lang === 'zh'
-      ? `${selectedPct}% 的人也听到过类似的话`
-      : lang === 'zh-TW'
-        ? `${selectedPct}% 的人也聽過類似的話`
-        : lang === 'ja'
-          ? `${selectedPct}% の人も同じ言葉を経験`
-          : `${selectedPct}% of people heard a line like this`;
+    : isEarlyRoom
+      ? t(lang, 'result.earlyInvite', { count: numberFormatter.format(tally.total) })
+      : lang === 'zh'
+        ? `${selectedPct}% 的人也听到过类似的话`
+        : lang === 'zh-TW'
+          ? `${selectedPct}% 的人也聽過類似的話`
+          : lang === 'ja'
+            ? `${selectedPct}% の人も同じ言葉を経験`
+            : `${selectedPct}% of people heard a line like this`;
 
   const doSubmit = (rawText, matchedOptionId = null) => {
     const text = rawText.trim();
@@ -512,27 +515,6 @@ export default function JuryStage({
                   {t(lang, 'answer.submitConfirm')}
                 </button>
               </div>
-
-              {/* 微字信任协议通知（默认通知，不阻断情绪流） */}
-              <div className="stage-policy-notice">
-                <span>{t(lang, 'policy.noticePrefix')}</span>{' '}
-                <button
-                  type="button"
-                  className="policy-link-btn"
-                  onClick={() => window.dispatchEvent(new CustomEvent('open-policy', { detail: 'privacy' }))}
-                >
-                  {t(lang, 'footer.privacy')}
-                </button>{' '}
-                <span>{t(lang, 'policy.noticeAnd')}</span>{' '}
-                <button
-                  type="button"
-                  className="policy-link-btn"
-                  onClick={() => window.dispatchEvent(new CustomEvent('open-policy', { detail: 'terms' }))}
-                >
-                  {t(lang, 'footer.terms')}
-                </button>
-                <span className="policy-badge">{t(lang, 'policy.noticeSuffix')}</span>
-              </div>
             </form>
           ) : (
             <div className={`stage-resolved-core ${isCustom ? 'is-custom-result' : ''}`}>
@@ -644,7 +626,7 @@ export default function JuryStage({
                     <polyline points="16 6 12 2 8 6" />
                     <line x1="12" y1="2" x2="12" y2="15" />
                   </svg>
-                  <span>{t(lang, 'result.share')}</span>
+                  <span>{isEarlyRoom ? t(lang, 'result.inviteOthers') : t(lang, 'result.share')}</span>
                 </button>
               </div>
             </div>

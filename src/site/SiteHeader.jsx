@@ -66,6 +66,13 @@ export default function SiteHeader({ lang = 'en', langLinks = null, theme = 'lig
       </a>
 
       <div className="site-actions">
+        <button
+          type="button"
+          className="site-nav-archives"
+          onClick={() => window.dispatchEvent(new CustomEvent('open-policy', { detail: 'guide' }))}
+        >
+          {t(lang, 'header.guide')}
+        </button>
         <a
           href={archivesUrl}
           className="site-nav-archives"

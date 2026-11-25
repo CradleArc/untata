@@ -5,6 +5,24 @@
 
 export const LEGAL_DOCS = {
   zh: {
+    guide: {
+      title: '怎么玩',
+      subtitle: '不评判谁对谁错，只照见有多少人和你听过同一句话。',
+      items: [
+        {
+          heading: '1. 写下一句原话，或轻点四周词条',
+          body: '输入你在亲密关系里真正听过的一句话，也可以直接点击背景里飘过的词条，把它填进输入框。',
+        },
+        {
+          heading: '2. 看看大家的真实分布',
+          body: '提交后，你会看到有多少人听过和你类似的话，以及大家还写下了哪些高频原话；轻点任意一句还能留下一声回响。',
+        },
+        {
+          heading: '3. 新词是怎么长出来的',
+          body: '大家自由写下的真实句子，如果反复被很多人提到，就会慢慢汇入这里的共识词库；点「分享」还能直接生成一张适合发在社交平台的结果卡片。',
+        },
+      ],
+    },
     privacy: {
       title: '匿名与隐私承诺',
       subtitle: '你的表达属于你，我们绝不追踪你的真实身份。',
@@ -43,6 +61,24 @@ export const LEGAL_DOCS = {
     },
   },
   'zh-TW': {
+    guide: {
+      title: '怎麼玩',
+      subtitle: '不評判誰對誰錯，只照見有多少人和你聽過同一句話。',
+      items: [
+        {
+          heading: '1. 寫下一句原話，或輕點四周詞條',
+          body: '輸入你在親密關係裡真正聽過的一句話，也可以直接點擊背景裡飄過的詞條，把它填進輸入框。',
+        },
+        {
+          heading: '2. 看看大家的真實分布',
+          body: '送出後，你會看到有多少人聽過和你類似的話，以及大家還寫下了哪些高頻原話；輕點任意一句還能留下一聲迴響。',
+        },
+        {
+          heading: '3. 新詞是怎麼長出來的',
+          body: '大家自由寫下的真實句子，如果反覆被很多人提到，就會慢慢匯入這裡的共識詞庫；點「分享」還能直接生成一張適合發在社群平台上的結果卡片。',
+        },
+      ],
+    },
     privacy: {
       title: '匿名與隱私承諾',
       subtitle: '你的表達屬於你，我們絕不追蹤你的真實身分。',
@@ -81,6 +117,24 @@ export const LEGAL_DOCS = {
     },
   },
   en: {
+    guide: {
+      title: 'How to play',
+      subtitle: 'No advice, no judgment — just a mirror of what everyone else actually heard.',
+      items: [
+        {
+          heading: '1. Share a real line',
+          body: 'Type the exact line someone told you, or tap any floating phrase around the screen to drop it straight into the box.',
+        },
+        {
+          heading: '2. See who else heard it',
+          body: 'After submitting, you’ll see how many people heard something similar alongside the other lines people wrote. Tap any line to leave an echo.',
+        },
+        {
+          heading: '3. How new lines join the mirror',
+          body: 'When enough people independently write the same new phrase, it earns a place in the shared pool. Hit Share anytime to save a clean card for Reddit or X.',
+        },
+      ],
+    },
     privacy: {
       title: 'Privacy & Anonymity',
       subtitle: 'Your words are yours. We never track who you are.',
@@ -119,6 +173,24 @@ export const LEGAL_DOCS = {
     },
   },
   ja: {
+    guide: {
+      title: '遊び方',
+      subtitle: '誰かを裁いたり助言したりせず、同じ言葉を聞いた人の多さだけを映します。',
+      items: [
+        {
+          heading: '1. 聞いた言葉をそのまま書く',
+          body: '関係の中で実際に言われた一言を入力するか、周りに浮かんでいる言葉をクリックしてそのまま使うこともできます。',
+        },
+        {
+          heading: '2. みんなの分布を見てみる',
+          body: '送信すると、似たような言葉を聞いた人の割合や、他の人が書いたリアルな一言が表示されます。気になる言葉をタップして共鳴を残せます。',
+        },
+        {
+          heading: '3. 新しい言葉が集まる仕組み',
+          body: 'みんなが自由に書いた言葉の中で、多くの人が繰り返し入力した表現は、少しずつ共通の言葉として加わっていきます。共有ボタンでSNS向けのカードも保存できます。',
+        },
+      ],
+    },
     privacy: {
       title: 'プライバシーと匿名性の約束',
       subtitle: 'あなたの言葉はあなたのもの。個人の特定は一切行いません。',
