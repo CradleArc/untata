@@ -6,20 +6,20 @@
 export const LEGAL_DOCS = {
   zh: {
     guide: {
-      title: '怎么玩',
-      subtitle: '不评判谁对谁错，只照见有多少人和你听过同一句话。',
+      title: '玩法',
+      subtitle: '不评判对错，只看有多少人和你听过同一句话。',
       items: [
         {
           heading: '1. 写下一句原话，或轻点四周词条',
-          body: '输入你在亲密关系里真正听过的一句话，也可以直接点击背景里飘过的词条，把它填进输入框。',
+          body: '写下那句让你反复琢磨的原话，也可以直接点一下背景里飘过的词条。',
         },
         {
-          heading: '2. 看看大家的真实分布',
-          body: '提交后，你会看到有多少人听过和你类似的话，以及大家还写下了哪些高频原话；轻点任意一句还能留下一声回响。',
+          heading: '2. 看看有多少人和你一样',
+          body: '提交后，看看有多少人听过类似的话，也看看大家还写下了哪些真实的回答；轻点任意一句还能留下一声回响。',
         },
         {
-          heading: '3. 新词是怎么长出来的',
-          body: '大家自由写下的真实句子，如果反复被很多人提到，就会慢慢汇入这里的共识词库；点「分享」还能直接生成一张适合发在社交平台的结果卡片。',
+          heading: '3. 大家一起把词库养大',
+          body: '如果有很多人不约而同写到同一句新话，它就会慢慢长进这里的词库；点「分享」还能保存一张适合发出去的卡片。',
         },
       ],
     },
@@ -62,20 +62,20 @@ export const LEGAL_DOCS = {
   },
   'zh-TW': {
     guide: {
-      title: '怎麼玩',
-      subtitle: '不評判誰對誰錯，只照見有多少人和你聽過同一句話。',
+      title: '玩法',
+      subtitle: '不評判對錯，只看有多少人和你聽過同一句話。',
       items: [
         {
           heading: '1. 寫下一句原話，或輕點四周詞條',
-          body: '輸入你在親密關係裡真正聽過的一句話，也可以直接點擊背景裡飄過的詞條，把它填進輸入框。',
+          body: '寫下那句讓你反覆琢磨的原話，也可以直接點一下背景裡飄過的詞條。',
         },
         {
-          heading: '2. 看看大家的真實分布',
-          body: '送出後，你會看到有多少人聽過和你類似的話，以及大家還寫下了哪些高頻原話；輕點任意一句還能留下一聲迴響。',
+          heading: '2. 看看有多少人和你一樣',
+          body: '送出後，看看有多少人聽過類似的話，也看看大家還寫下了哪些真實的回答；輕點任意一句還能留下一聲迴響。',
         },
         {
-          heading: '3. 新詞是怎麼長出來的',
-          body: '大家自由寫下的真實句子，如果反覆被很多人提到，就會慢慢匯入這裡的共識詞庫；點「分享」還能直接生成一張適合發在社群平台上的結果卡片。',
+          heading: '3. 大家一起把詞庫養大',
+          body: '如果有很多人不約而同寫到同一句新話，它就會慢慢長進這裡的詞庫；點「分享」還能保存一張適合發出去的卡片。',
         },
       ],
     },
@@ -119,19 +119,19 @@ export const LEGAL_DOCS = {
   en: {
     guide: {
       title: 'How to play',
-      subtitle: 'No advice, no judgment — just a mirror of what everyone else actually heard.',
+      subtitle: 'No advice, no judgment — just what everyone else actually heard.',
       items: [
         {
           heading: '1. Share a real line',
-          body: 'Type the exact line someone told you, or tap any floating phrase around the screen to drop it straight into the box.',
+          body: 'Write down the line you kept replaying in your head, or tap any floating phrase around the screen to drop it right in.',
         },
         {
           heading: '2. See who else heard it',
-          body: 'After submitting, you’ll see how many people heard something similar alongside the other lines people wrote. Tap any line to leave an echo.',
+          body: 'Once you submit, see how many people heard something similar alongside everyone else’s real answers. Tap any line to leave an echo.',
         },
         {
-          heading: '3. How new lines join the mirror',
-          body: 'When enough people independently write the same new phrase, it earns a place in the shared pool. Hit Share anytime to save a clean card for Reddit or X.',
+          heading: '3. Grow the pool together',
+          body: 'When enough people independently write the same new line, it naturally joins the shared pool. Hit Share anytime to save a card.',
         },
       ],
     },
@@ -179,15 +179,15 @@ export const LEGAL_DOCS = {
       items: [
         {
           heading: '1. 聞いた言葉をそのまま書く',
-          body: '関係の中で実際に言われた一言を入力するか、周りに浮かんでいる言葉をクリックしてそのまま使うこともできます。',
+          body: '頭から離れない一言をそのまま入力するか、周りに浮かんでいる言葉をクリックしてそのまま使えます。',
         },
         {
-          heading: '2. みんなの分布を見てみる',
-          body: '送信すると、似たような言葉を聞いた人の割合や、他の人が書いたリアルな一言が表示されます。気になる言葉をタップして共鳴を残せます。',
+          heading: '2. 同じ言葉を聞いた人を見る',
+          body: '送信すると、似た言葉を聞いた人の割合やみんなのリアルな回答が見られます。気になる言葉をタップして共鳴を残せます。',
         },
         {
-          heading: '3. 新しい言葉が集まる仕組み',
-          body: 'みんなが自由に書いた言葉の中で、多くの人が繰り返し入力した表現は、少しずつ共通の言葉として加わっていきます。共有ボタンでSNS向けのカードも保存できます。',
+          heading: '3. みんなで言葉を育てる',
+          body: '多くの人が同じ新しい言葉を書き込むと、少しずつ共通の言葉として加わっていきます。共有ボタンでカードも保存できます。',
         },
       ],
     },

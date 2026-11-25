@@ -72,9 +72,6 @@ export default function CaseDrawer({
         <div className="case-drawer-header">
           <div className="drawer-title-row">
             <h2 className="drawer-heading">{t(lang, 'archives.title')}</h2>
-            <span className="drawer-count-badge">
-              {t(lang, 'archives.totalCases', { count: allCases.length })}
-            </span>
           </div>
 
           <button

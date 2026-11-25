@@ -42,52 +42,26 @@ export default function PolicyDrawer({
   return (
     <>
       <div
-        className={`policy-drawer-backdrop ${isOpen ? 'is-open' : ''}`}
+        className={`case-drawer-backdrop ${isOpen ? 'is-open' : ''}`}
         onClick={onClose}
         aria-hidden="true"
       />
 
       <aside
         ref={drawerRef}
-        className={`policy-drawer ${isOpen ? 'is-open' : ''}`}
+        className={`case-drawer ${isOpen ? 'is-open' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={docData.title}
       >
-        <div className="policy-drawer-header">
-          <div className="policy-tab-group" role="tablist">
-            <button
-              type="button"
-              className={`policy-tab-btn ${activeTab === 'guide' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('guide')}
-              role="tab"
-              aria-selected={activeTab === 'guide'}
-            >
-              {t(lang, 'header.guide')}
-            </button>
-            <button
-              type="button"
-              className={`policy-tab-btn ${activeTab === 'privacy' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('privacy')}
-              role="tab"
-              aria-selected={activeTab === 'privacy'}
-            >
-              {t(lang, 'footer.privacy')}
-            </button>
-            <button
-              type="button"
-              className={`policy-tab-btn ${activeTab === 'terms' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('terms')}
-              role="tab"
-              aria-selected={activeTab === 'terms'}
-            >
-              {t(lang, 'footer.terms')}
-            </button>
+        <div className="case-drawer-header">
+          <div className="drawer-title-row">
+            <h2 className="drawer-heading">{docData.title}</h2>
           </div>
 
           <button
             type="button"
-            className="policy-drawer-close"
+            className="case-drawer-close"
             onClick={onClose}
             aria-label={t(lang, 'archives.close')}
           >
@@ -98,12 +72,22 @@ export default function PolicyDrawer({
           </button>
         </div>
 
-        <div className="policy-drawer-body">
-          <div className="policy-title-block">
-            <h2 className="policy-heading">{docData.title}</h2>
-            <p className="policy-subtitle">{docData.subtitle}</p>
-          </div>
+        <div className="case-drawer-filters" role="tablist">
+          {['guide', 'privacy', 'terms'].map((tabKey) => (
+            <button
+              key={tabKey}
+              type="button"
+              className={`drawer-filter-pill ${activeTab === tabKey ? 'is-active' : ''}`}
+              onClick={() => setActiveTab(tabKey)}
+              role="tab"
+              aria-selected={activeTab === tabKey}
+            >
+              {t(lang, tabKey === 'guide' ? 'header.guide' : `footer.${tabKey}`)}
+            </button>
+          ))}
+        </div>
 
+        <div className="case-drawer-list">
           <div className="policy-items-list">
             {docData.items.map((item, idx) => (
               <div key={idx} className="policy-card">
