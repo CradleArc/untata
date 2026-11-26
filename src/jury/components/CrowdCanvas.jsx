@@ -151,8 +151,8 @@ export default function CrowdCanvas({
       const avoidCy = height * 0.46;
       const avoidRx = Math.min(width * 0.44, 410);
       const avoidRy = 245;
-      const mobileSafeCy = height * 0.45;
-      const mobileSafeHalfH = Math.min(Math.max(168, height * 0.22), height * 0.26);
+      const mobileSafeCy = height * 0.48;
+      const mobileSafeHalfH = Math.min(Math.max(132, height * 0.18), 155);
 
       // 四象限均匀分布生成函数：保证左上/右上/左下/右下均衡展布，避让中央输入区与已有粒子
       function generateBalancedPosition(index, existing) {
@@ -160,8 +160,8 @@ export default function CrowdCanvas({
         const isLeft = quadrant === 0 || quadrant === 2;
         const isTop = quadrant === 0 || quadrant === 1;
         const padX = isMobile ? 54 : 88;
-        const padYTop = isMobile ? 84 : 80;
-        const padYBot = isMobile ? 96 : 76;
+        const padYTop = isMobile ? 76 : 80;
+        const padYBot = isMobile ? 84 : 76;
 
         const minX = isLeft ? padX : width * 0.54;
         const maxX = isLeft ? width * 0.46 : Math.max(width * 0.56, width - padX);
@@ -483,18 +483,8 @@ export default function CrowdCanvas({
               p.y = p.targetY;
             }
           } else {
-            // 严格隔离中央安全区：任何语料不得进入中央提问与输入区
-            if (width < 600) {
-              const mobileSafeCy = height * 0.45;
-              const mobileSafeHalfH = Math.min(Math.max(168, height * 0.22), height * 0.26);
-              if (Math.abs(p.y - mobileSafeCy) < mobileSafeHalfH) {
-                const pushDir = p.y < mobileSafeCy ? -1 : 1;
-                p.y = mobileSafeCy + pushDir * (mobileSafeHalfH + 2);
-                if ((pushDir < 0 && p.vy > 0) || (pushDir > 0 && p.vy < 0)) {
-                  p.vy = -p.vy;
-                }
-              }
-            } else {
+            // 严格隔离中央安全区：桌面端用椭圆避让，移动端在位置更新后做平滑边界约束
+            if (width >= 600) {
               const edx = p.x - safeCx;
               const edy = p.y - safeCy;
               const normDistSq = (edx * edx) / (safeRx * safeRx) + (edy * edy) / (safeRy * safeRy);
@@ -510,6 +500,25 @@ export default function CrowdCanvas({
                   p.vx -= 1.8 * dot * nx;
                   p.vy -= 1.8 * dot * ny;
                 }
+              }
+            }
+
+            // 粒子间极柔和防叠微推（只微调速度而非硬改坐标，避免与边界碰撞产生抖动）
+            const softLimit = width < 600 ? 48 : 68;
+            for (let j = i + 1; j < particles.length; j += 1) {
+              const p2 = particles[j];
+              const pdx = p2.x - p.x;
+              const pdy = p2.y - p.y;
+              const distSq = (pdx * pdx) / 1.3 + pdy * pdy;
+              if (distSq < softLimit * softLimit && distSq > 0.01) {
+                const dist = Math.sqrt(distSq);
+                const force = ((softLimit - dist) / softLimit) * 0.008 * dt;
+                const nx = pdx / dist;
+                const ny = pdy / dist;
+                p.vx -= nx * force;
+                p.vy -= ny * force;
+                p2.vx += nx * force;
+                p2.vy += ny * force;
               }
             }
 
@@ -530,29 +539,23 @@ export default function CrowdCanvas({
               p.y += p.vy * dt;
             }
 
-            // 粒子间极柔和防叠微推（仅在近距离 < 68px 时轻柔化解，绝无弹跳）
-            for (let j = i + 1; j < particles.length; j += 1) {
-              const p2 = particles[j];
-              const pdx = p2.x - p.x;
-              const pdy = p2.y - p.y;
-              const distSq = (pdx * pdx) / 1.3 + pdy * pdy;
-              const softLimit = 68;
-              if (distSq < softLimit * softLimit && distSq > 0.01) {
-                const dist = Math.sqrt(distSq);
-                const pushDist = (softLimit - dist) * 0.015 * dt;
-                const nx = pdx / dist;
-                const ny = pdy / dist;
-                p.x -= nx * pushDist;
-                p.y -= ny * pushDist;
-                p2.x += nx * pushDist;
-                p2.y += ny * pushDist;
+            // 移动端安全区约束放在位置更新之后，避免与防叠微推互搏抖动
+            if (width < 600) {
+              const mobileSafeCy = height * 0.48;
+              const mobileSafeHalfH = Math.min(Math.max(132, height * 0.18), 155);
+              const topLimit = mobileSafeCy - mobileSafeHalfH;
+              const botLimit = mobileSafeCy + mobileSafeHalfH;
+              if (p.y > topLimit && p.y < botLimit) {
+                const pushUp = p.y < mobileSafeCy;
+                p.y = pushUp ? topLimit : botLimit;
+                p.vy = pushUp ? -Math.abs(p.vy || 0.04) : Math.abs(p.vy || 0.04);
               }
             }
 
             // 柔和边界回弹：避免任何词条被屏幕左右边缘截断
             const edgePadX = width < 600 ? 64 : 108;
-            const edgePadYTop = 82;
-            const edgePadYBot = 78;
+            const edgePadYTop = width < 600 ? 76 : 82;
+            const edgePadYBot = width < 600 ? 84 : 78;
             if (p.x < edgePadX) {
               p.x = edgePadX;
               p.vx = Math.abs(p.vx);
