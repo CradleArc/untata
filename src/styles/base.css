@@ -108,7 +108,7 @@ h5 {
   margin: 0 auto;
   padding: 22px 0 max(26px, env(safe-area-inset-bottom));
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   gap: 24px;
   font-size: 11px;
@@ -165,12 +165,12 @@ h5 {
   .footer {
     width: calc(100% - 40px);
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     font-size: 10.5px;
   }
   .footer-bottom {
-    justify-content: space-between;
+    justify-content: center;
     width: 100%;
   }
 }

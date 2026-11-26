@@ -461,11 +461,8 @@ export default function JuryStage({
       />
 
       <div className={`stage-surface ${isResult ? 'is-resolved' : 'is-asking'}`}>
-        {/* 顶部元信息（期数 + 统一实时统计胶囊） */}
+        {/* 顶部元信息（统一实时统计胶囊） */}
         <div className="stage-top-meta">
-          <span className="stage-issue">
-            {t(lang, 'ask.issue', { n: caseItem.caseNumber })}
-          </span>
           <span className="mirror-stat-pill">
             {countLabel}
           </span>

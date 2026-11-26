@@ -6,6 +6,47 @@ function stripQuotes(str) {
   return String(str || '').replace(/[“”"'‘’「」『』]/g, '').trim();
 }
 
+function wrapCanvasText(ctx, text, maxWidth, maxLines = 3) {
+  const clean = String(text || '').trim();
+  if (!clean) return [];
+  const lines = [];
+  let current = '';
+
+  const tokens = clean.includes(' ') ? clean.split(/(\s+)/) : Array.from(clean);
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i];
+    const testLine = current + token;
+    if (ctx.measureText(testLine).width <= maxWidth) {
+      current = testLine;
+    } else if (!current && token.trim()) {
+      // 单个超长词按字符拆分
+      for (const ch of Array.from(token)) {
+        if (ctx.measureText(current + ch).width <= maxWidth) {
+          current += ch;
+        } else {
+          lines.push(current.trim());
+          current = ch;
+        }
+      }
+    } else {
+      if (current.trim()) lines.push(current.trim());
+      current = token.trimStart();
+    }
+  }
+  if (current.trim()) lines.push(current.trim());
+
+  if (lines.length > maxLines) {
+    const trimmed = lines.slice(0, maxLines);
+    let last = trimmed[maxLines - 1];
+    while (last.length > 1 && ctx.measureText(`${last}…`).width > maxWidth) {
+      last = last.slice(0, -1).trimEnd();
+    }
+    trimmed[maxLines - 1] = `${last}…`;
+    return trimmed;
+  }
+  return lines;
+}
+
 export default function ShareModal({
   isOpen,
   onClose,
@@ -47,17 +88,19 @@ export default function ShareModal({
   const displayCategory = category || getCategoryName(caseItem.category, lang);
   const isCustom = bucketId === 'custom';
 
-  // 纯前端原生高分辨率 4:5 竖屏镜像海报生成 (1080 x 1350，适配 Reddit / 手机端舒适阅读)
+  // 纯前端原生高分辨率 4:5 竖屏镜像海报生成 (1620 x 2025，1.5x Retina 清晰度)
   const handleSaveImage = async () => {
     setGenerating(true);
     try {
       const canvas = document.createElement('canvas');
       const width = 1080;
       const height = 1350;
-      canvas.width = width;
-      canvas.height = height;
+      const scale = 1.5;
+      canvas.width = width * scale;
+      canvas.height = height * scale;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
+      ctx.scale(scale, scale);
 
       // 1. 底色与清透暮蓝光场（与主站统一亮度与色温）
       const bgGrad = ctx.createRadialGradient(width / 2, 160, 60, width / 2, height / 2, 920);
@@ -116,22 +159,19 @@ export default function ShareModal({
       ctx.lineTo(width - 88, 142);
       ctx.stroke();
 
-      // 5. 核心问题情境 (Question：第一视觉，最大字号)
+      // 5. 核心问题情境 (Question：第一视觉，按像素宽度自动换行)
       ctx.fillStyle = '#ffffff';
       ctx.font = '400 34px "Songti SC", "Source Han Serif SC", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.shadowColor = 'rgba(255, 255, 255, 0.16)';
       ctx.shadowBlur = 16;
 
-      let questionEndY = 210;
-      if (questionText.length > 26) {
-        ctx.fillText(questionText.slice(0, 26), width / 2, 196);
-        ctx.fillText(questionText.slice(26), width / 2, 240);
-        questionEndY = 240;
-      } else {
-        ctx.fillText(questionText, width / 2, 210);
-        questionEndY = 210;
-      }
+      const questionLines = wrapCanvasText(ctx, questionText, width - 176, 3);
+      let questionY = questionLines.length > 1 ? 196 : 210;
+      questionLines.forEach((line, idx) => {
+        ctx.fillText(line, width / 2, questionY + idx * 44);
+      });
+      const questionEndY = questionY + Math.max(0, questionLines.length - 1) * 44;
       ctx.shadowBlur = 0;
 
       // 问题下方微细琥珀金流光线
@@ -143,20 +183,18 @@ export default function ShareModal({
       ctx.fillStyle = qGrad;
       ctx.fillRect(width / 2 - 30, dividerY, 60, 1.5);
 
-      // 6. Hero Quote 回答原话（第二视觉，适中字号紧承题目）
+      // 6. Hero Quote 回答原话（第二视觉，按像素宽度自动换行）
       ctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
       ctx.font = '400 28px "Songti SC", "Source Han Serif SC", Georgia, serif';
       ctx.textAlign = 'center';
 
-      let quoteY = dividerY + 64;
-      let rawQuote = stripQuotes(quote);
-      if (rawQuote.length > 28) {
-        ctx.fillText(rawQuote.slice(0, 28), width / 2, quoteY);
-        ctx.fillText(rawQuote.slice(28), width / 2, quoteY + 38);
-        quoteY += 38;
-      } else {
-        ctx.fillText(rawQuote, width / 2, quoteY);
-      }
+      let quoteY = dividerY + 62;
+      const rawQuote = stripQuotes(quote);
+      const quoteLines = wrapCanvasText(ctx, rawQuote, width - 176, 3);
+      quoteLines.forEach((line, idx) => {
+        ctx.fillText(line, width / 2, quoteY + idx * 38);
+      });
+      quoteY += Math.max(0, quoteLines.length - 1) * 38;
 
       // 8. Hero 百分比大字（仅在命中预设共识桶时展示，custom 不显示误导性 0%）
       let sublineY = quoteY + 58;
@@ -178,17 +216,21 @@ export default function ShareModal({
         sublineY = pctY + 52;
       }
 
-      // 9. 副标（与 Web 结果页保持完全一致，countLabel 独立置于顶部胶囊）
+      // 9. 副标（与 Web 结果页保持完全一致，自动换行防溢出）
       ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
       ctx.font = '400 20px "Songti SC", "Source Han Serif SC", Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText(statement, width / 2, sublineY);
+      const statementLines = wrapCanvasText(ctx, statement, width - 176, 2);
+      statementLines.forEach((line, idx) => {
+        ctx.fillText(line, width / 2, sublineY + idx * 28);
+      });
+      const statementEndY = sublineY + Math.max(0, statementLines.length - 1) * 28;
 
       // 10. 手机/Reddit 友好型极简细线共识行（Top 3，去框线留足呼吸感）
       const cardX = 96;
       const cardW = width - 192;
       const rowH = 96;
-      const startY = Math.max(sublineY + 72, 720);
+      const startY = Math.min(Math.max(statementEndY + 64, 720), height - 140 - rowH * 3);
 
       topRows.slice(0, 3).forEach((row, index) => {
         const y = startY + index * rowH;
@@ -210,13 +252,13 @@ export default function ShareModal({
         ctx.textAlign = 'left';
         ctx.fillText(`${rowPct}%`, cardX, y + 58);
 
-        // 右侧完整原话（去除冗余外层引号）
+        // 右侧完整原话（按实际宽度省略，不硬截短英文）
         ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
         ctx.font = '400 22px "Songti SC", "Source Han Serif SC", Georgia, serif';
         ctx.textAlign = 'right';
         const rawText = stripQuotes(row.text || row.tag || '');
-        const text = rawText.length > 26 ? `${rawText.slice(0, 25)}…` : rawText;
-        ctx.fillText(text, cardX + cardW, y + 56);
+        const fitted = wrapCanvasText(ctx, rawText, cardW - 110, 1)[0] || '';
+        ctx.fillText(fitted, cardX + cardW, y + 56);
       });
 
       // 11. 底部分割线与品牌域名
