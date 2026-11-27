@@ -62,20 +62,6 @@ export default function ShareModal({
       if (!blob) return;
 
       const fileName = `untata-card-${caseItem.caseNumber}.jpg`;
-      const file = new File([blob], fileName, { type: 'image/jpeg' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: `Untata · #${caseItem.caseNumber}`,
-            text: `${quote} — ${statement}`,
-          });
-          return;
-        } catch {
-          // 用户取消分享或环境限制，回退到直接下载
-        }
-      }
-
       const link = document.createElement('a');
       link.download = fileName;
       link.href = URL.createObjectURL(blob);
