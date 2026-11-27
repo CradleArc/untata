@@ -94,10 +94,6 @@ export default function SiteHeader({ lang = 'en', langLinks = null, theme = 'lig
             aria-haspopup="listbox"
             aria-expanded={open}
           >
-            <svg width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18" />
-            </svg>
             <span className="site-lang-full">{LOCALES[lang]?.name}</span>
             <span className="site-lang-short">{LOCALES[lang]?.label}</span>
             <svg
