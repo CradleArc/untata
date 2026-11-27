@@ -7,15 +7,15 @@ import { LOCALES, localeOf } from './i18n/index.js';
 import { getTodayCase } from './jury/cases.js';
 import './styles.css';
 
-export default function App({ lang = 'en', initialCaseId }) {
+export default function App({ lang = 'en', initialCaseId, initialDrawerOpen = false }) {
   const [activeCaseId, setActiveCaseId] = useState(() => initialCaseId || getTodayCase().id);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(initialDrawerOpen);
   const [policyState, setPolicyState] = useState({ isOpen: false, type: 'privacy' });
 
   // 监听政策抽屉全局打开事件（来自输入微提示或 Footer 链接）
   useEffect(() => {
     const onOpenPolicy = (e) => {
-      const type = e.detail === 'terms' ? 'terms' : 'privacy';
+      const type = ['guide', 'terms', 'privacy'].includes(e.detail) ? e.detail : 'privacy';
       setPolicyState({ isOpen: true, type });
     };
     window.addEventListener('open-policy', onOpenPolicy);

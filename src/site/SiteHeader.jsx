@@ -73,18 +73,19 @@ export default function SiteHeader({ lang = 'en', langLinks = null, theme = 'lig
         >
           {t(lang, 'header.guide')}
         </button>
-        <a
-          href={archivesUrl}
+        <button
+          type="button"
           className="site-nav-archives"
-          onClick={(e) => {
+          onClick={() => {
             if (onOpenArchives) {
-              e.preventDefault();
               onOpenArchives();
+            } else {
+              window.location.href = archivesUrl;
             }
           }}
         >
           {t(lang, 'header.archives')}
-        </a>
+        </button>
         <div className="site-lang-wrap" ref={wrapRef}>
           <button
             type="button"

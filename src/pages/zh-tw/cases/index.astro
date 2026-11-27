@@ -1,14 +1,16 @@
 ---
-import CaseArchive from '../../../jury/CaseArchive.jsx';
+import App from '../../../App.jsx';
 import SiteHead from '../../../site/SiteHead.astro';
 import SiteFooter from '../../../site/SiteFooter.astro';
 import { casesAlternates, SITE } from '../../../lib/seo.js';
+import { getTodayCase } from '../../../jury/cases.js';
 import { t } from '../../../i18n/index.js';
 
 const lang = 'zh-TW';
 const title = `${t(lang, 'archives.title')} · Untata`;
 const description = t(lang, 'archives.desc');
 const canonical = `${SITE}/zh-tw/cases`;
+const initialCaseId = getTodayCase().id;
 ---
 
 <!doctype html>
@@ -22,8 +24,8 @@ const canonical = `${SITE}/zh-tw/cases`;
       alternates={casesAlternates()}
     />
   </head>
-  <body class="page-archive">
-    <CaseArchive client:load lang={lang} />
-    <SiteFooter lang={lang} />
+  <body class="page-home">
+    <App client:load lang={lang} initialCaseId={initialCaseId} initialDrawerOpen={true} />
+    <SiteFooter lang={lang} showPolicyLinks={false} />
   </body>
 </html>
