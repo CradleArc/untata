@@ -118,7 +118,7 @@ export const LEGAL_DOCS = {
   },
   en: {
     guide: {
-      title: 'How to play',
+      title: 'About Untata',
       subtitle: 'No advice, no judgment — just what everyone else actually heard.',
       items: [
         {
@@ -131,7 +131,7 @@ export const LEGAL_DOCS = {
         },
         {
           heading: '3. Grow the pool together',
-          body: 'When enough people independently write the same new line, it naturally joins the shared pool. Hit Share anytime to save a card.',
+          body: 'When enough people independently write the same new line, it naturally joins the shared pool. Hit Ask others anytime to save a card.',
         },
       ],
     },
