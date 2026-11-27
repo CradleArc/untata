@@ -40,16 +40,18 @@ export default function CaseDrawer({
     };
   }, [isOpen, onClose]);
 
-  // 永远将当前选中的案件置于第一位
+  const getCaseCategory = (c) => (c.locales?.[lang] || c.locales?.en)?.category || c.category;
+
+  // 永远将当前选中的案件置于第一位，其余按日期倒序排列
   const sortedCases = [...allCases].sort((a, b) => {
     if (a.id === currentCaseId) return -1;
     if (b.id === currentCaseId) return 1;
-    return 0;
+    return String(b.date || '').localeCompare(String(a.date || ''));
   });
 
   const filteredCases = activeCategory === 'all'
     ? sortedCases
-    : sortedCases.filter((c) => c.category === activeCategory);
+    : sortedCases.filter((c) => getCaseCategory(c) === activeCategory);
 
   return (
     <>
@@ -99,7 +101,7 @@ export default function CaseDrawer({
           </button>
 
           {getCategoryList(lang).map((cat) => {
-            const count = allCases.filter((c) => c.category === cat.id).length;
+            const count = allCases.filter((c) => getCaseCategory(c) === cat.id).length;
             return (
               <button
                 key={cat.id}
@@ -118,7 +120,7 @@ export default function CaseDrawer({
         <div className="case-drawer-list" ref={listRef}>
           {filteredCases.map((c) => {
             const loc = c.locales[lang] || c.locales.en;
-            const catName = getCategoryName(c.category, lang);
+            const catName = getCategoryName(getCaseCategory(c), lang);
             const isCurrent = c.id === currentCaseId;
 
             return (

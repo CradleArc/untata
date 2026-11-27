@@ -27,7 +27,7 @@ export const CASES_SEED = [
     id: 'case-2026-11-24',
     caseNumber: '024',
     category: 'conflict',
-    date: '2026-11-24',
+    date: '2026-11-26',
     time: '12:00',
     locales: {
       zh: {
@@ -52,7 +52,7 @@ export const CASES_SEED = [
     id: 'ex-018',
     caseNumber: '018',
     category: 'ex',
-    date: '2026-05-18',
+    date: '2026-11-24',
     time: '12:00',
     locales: {
       zh: {
@@ -77,7 +77,7 @@ export const CASES_SEED = [
     id: 'crush-042',
     caseNumber: '042',
     category: 'crush',
-    date: '2026-05-19',
+    date: '2026-11-25',
     time: '12:00',
     locales: {
       zh: {
@@ -102,7 +102,7 @@ export const CASES_SEED = [
     id: 'conflict-041',
     caseNumber: '041',
     category: 'conflict',
-    date: '2026-05-20',
+    date: '2026-11-27',
     time: '12:00',
     locales: {
       zh: {

@@ -10,9 +10,11 @@ export default function CaseArchive({ lang = 'en' }) {
   const allCases = getAllCases();
   const homeUrl = LOCALES[lang]?.home || '/';
 
+  const getCaseCategory = (c) => (c.locales?.[lang] || c.locales?.en)?.category || c.category;
+
   const filteredCases = activeCategory === 'all'
     ? allCases
-    : allCases.filter((c) => c.category === activeCategory);
+    : allCases.filter((c) => getCaseCategory(c) === activeCategory);
 
   const getCaseUrl = (caseId) => {
     const base = LOCALES[lang]?.home.replace(/\/$/, '') || '';
@@ -42,7 +44,7 @@ export default function CaseArchive({ lang = 'en' }) {
               <span className="pill-count">{allCases.length}</span>
             </button>
             {getCategoryList(lang).map((cat) => {
-              const count = allCases.filter((c) => c.category === cat.id).length;
+              const count = allCases.filter((c) => getCaseCategory(c) === cat.id).length;
               return (
                 <button
                   key={cat.id}
@@ -61,7 +63,7 @@ export default function CaseArchive({ lang = 'en' }) {
         <div className="archive-grid">
           {filteredCases.map((c) => {
             const loc = c.locales[lang] || c.locales.en;
-            const catName = getCategoryName(c.category, lang);
+            const catName = getCategoryName(getCaseCategory(c), lang);
 
             return (
               <a key={c.id} href={getCaseUrl(c.id)} className="archive-card">
