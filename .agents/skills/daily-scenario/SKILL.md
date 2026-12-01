@@ -50,8 +50,8 @@ Validated by `validateCase()` in `src/jury/modules/schema.js`:
 
 ## Workflow
 
-1. **Search real-world stories first**: Use `search_web` to find concrete, recent viral relationship stories, social debates, or trending posts across Chinese (小红书/微博/恋综), English (Reddit/TikTok), and Japanese (X/SNS) communities. Also read the top of `CASES_SEED` in `src/jury/cases.js` to get the latest `caseNumber`, `date`, and recent topics to avoid duplicates.
-2. **Share stories & confirm direction**: Present 2–3 real stories with brief context to the user first so they can pick the story/angle with the strongest emotional resonance.
+1. **Search the latest real-world stories first**: Use `search_web` with the **current month and year** (e.g., `YYYY年MM月` / `Month YYYY`) to find concrete, genuinely recent relationship news, viral posts, or social debates from the **past few weeks** across Chinese (小红书/微博/恋综), English (Reddit/TikTok), and Japanese (X/SNS) communities — never recycle old 1–2 year old memes as current events. Also read the top of `CASES_SEED` in `src/jury/cases.js` to get the latest `caseNumber`, `date`, and recent topics to avoid duplicates.
+2. **Share stories with dates & confirm direction**: Present 2–3 recent stories with their actual dates/sources and brief context to the user first so they can pick the story/angle with the strongest emotional resonance.
 3. **Propose 4-locale copy**: Based on the chosen story/angle, present the candidate case with all 4 locales (`zh`, `zh-TW`, `en`, `ja`) and each locale's `category` (`ex` | `crush` | `conflict`). Wait for confirmation or edits.
 4. **Update `src/jury/cases.js`**: Prepend the approved case object to the top of `CASES_SEED`.
 5. **Verify build**: Run `npm run build` and confirm zero errors.
