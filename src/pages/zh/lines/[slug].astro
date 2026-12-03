@@ -1,0 +1,16 @@
+---
+import LinePage from '../../../site/LinePage.astro';
+import { getAllLineEntries, getLinePageData } from '../../../lib/lines-seo.js';
+
+export function getStaticPaths() {
+  return getAllLineEntries().map((entry) => ({
+    params: { slug: entry.slug },
+  }));
+}
+
+const lang = 'zh';
+const { slug } = Astro.params;
+const data = getLinePageData(slug, lang);
+---
+
+<LinePage lang={lang} data={data} />

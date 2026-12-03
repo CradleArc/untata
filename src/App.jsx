@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import SiteHeader from './site/SiteHeader.jsx';
 import JuryStage from './jury/JuryStage.jsx';
+import ShatteredMirror from './jury/components/ShatteredMirror.jsx';
 import CaseDrawer from './jury/CaseDrawer.jsx';
 import PolicyDrawer from './jury/components/PolicyDrawer.jsx';
 import { LOCALES, localeOf } from './i18n/index.js';
@@ -9,6 +10,7 @@ import './styles.css';
 
 export default function App({ lang = 'en', initialCaseId, initialDrawerOpen = false }) {
   const [activeCaseId, setActiveCaseId] = useState(() => initialCaseId || getTodayCase().id);
+  const [stage, setStage] = useState('ask');
   const [drawerOpen, setDrawerOpen] = useState(initialDrawerOpen);
   const [policyState, setPolicyState] = useState({ isOpen: false, type: 'privacy' });
 
@@ -25,6 +27,7 @@ export default function App({ lang = 'en', initialCaseId, initialDrawerOpen = fa
   // Synchronize with browser Back / Forward buttons
   useEffect(() => {
     const onPopState = (e) => {
+      setStage('ask');
       if (e.state && e.state.caseId) {
         setActiveCaseId(e.state.caseId);
       } else {
@@ -50,6 +53,7 @@ export default function App({ lang = 'en', initialCaseId, initialDrawerOpen = fa
 
   const handleSelectCase = useCallback((newCaseId) => {
     setActiveCaseId(newCaseId);
+    setStage('ask');
     setDrawerOpen(false);
 
     const base = LOCALES[lang]?.home.replace(/\/$/, '') || '';
@@ -63,15 +67,18 @@ export default function App({ lang = 'en', initialCaseId, initialDrawerOpen = fa
 
   return (
     <div className="home-dark" lang={localeOf(lang).htmlLang}>
+      <ShatteredMirror stage={stage} />
       <SiteHeader
         lang={lang}
         theme="dark"
-        onOpenArchives={() => setDrawerOpen(true)}
       />
       <main className="main-content">
         <JuryStage
           lang={lang}
           activeCaseId={activeCaseId}
+          stage={stage}
+          onStageChange={setStage}
+          onSelectCase={handleSelectCase}
           onOpenArchives={() => setDrawerOpen(true)}
         />
       </main>

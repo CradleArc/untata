@@ -17,7 +17,7 @@ const lang = 'zh';
 const { caseItem } = Astro.props;
 const loc = caseItem.locales[lang] || caseItem.locales.en;
 const title = `${loc.question} · Untata`;
-const description = `Untata 关系共识 CASE #${caseItem.caseNumber}：${loc.question} 写下你听到的原话，查看真实群体共识分布。`;
+const description = `Untata 关系共识：${loc.question} 写下你听到的原话，查看真实群体共识分布。`;
 const canonical = `${SITE}/zh/cases/${caseItem.id}`;
 ---
 
@@ -30,6 +30,7 @@ const canonical = `${SITE}/zh/cases/${caseItem.id}`;
       description={description}
       canonical={canonical}
       alternates={casesAlternates(caseItem.id)}
+      ogImage={`${SITE}/og/${caseItem.id}-${lang}.png`}
     />
   </head>
   <body class="page-home">

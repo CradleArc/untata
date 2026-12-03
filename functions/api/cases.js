@@ -40,22 +40,18 @@ export async function onRequestPost({ request, env }) {
 
     const now = Math.floor(Date.now() / 1000);
     await env.DB.prepare(`
-      INSERT INTO cases (id, case_number, category, publish_date, time, data, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO cases (id, category, publish_date, data, created_at)
+      VALUES (?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
-        case_number = excluded.case_number,
         category = excluded.category,
         publish_date = excluded.publish_date,
-        time = excluded.time,
         data = excluded.data,
         created_at = excluded.created_at
     `)
       .bind(
         payload.id,
-        payload.caseNumber,
         payload.category,
         payload.date,
-        payload.time,
         JSON.stringify(payload),
         now
       )

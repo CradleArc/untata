@@ -68,9 +68,8 @@ export default function CaseArchive({ lang = 'en' }) {
             return (
               <a key={c.id} href={getCaseUrl(c.id)} className="archive-card">
                 <div className="archive-card-header">
-                  <span className="card-case-num">CASE #{c.caseNumber}</span>
                   <span className="card-cat-badge">{catName}</span>
-                  <span className="card-time">{c.time}</span>
+                  {c.date && <span className="card-time">{c.date}</span>}
                 </div>
 
                 <h2 className="archive-card-question">{loc.question}</h2>

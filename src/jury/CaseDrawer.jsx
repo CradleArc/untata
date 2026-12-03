@@ -141,7 +141,6 @@ export default function CaseDrawer({
               >
                 <div className="drawer-card-top">
                   <div className="drawer-card-meta">
-                    <span className="drawer-case-num">CASE #{c.caseNumber}</span>
                     <span className="drawer-cat-badge">{catName}</span>
                     {c.date && <span className="drawer-case-date">{c.date}</span>}
                   </div>

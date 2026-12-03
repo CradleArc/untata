@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Shattered Mirror — 全局碎镜隔层（z-index: 2，常驻于幕后结果与幕前输入之间）
+   ========================================================================== */
+
+.shattered-mirror {
+  --mx: 0;
+  --my: 0;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: 1100px;
+}
+
+.shattered-mirror-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(62% 56% at 50% 48%, rgba(7, 10, 14, 0.36) 0%, rgba(7, 10, 14, 0.72) 100%);
+  transition: opacity 0.58s var(--ease-out);
+}
+
+.shattered-mirror.is-healing .shattered-mirror-veil,
+.shattered-mirror.is-result .shattered-mirror-veil {
+  opacity: 0;
+}
+
+.mirror-layer {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  display: block;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.mirror-near-shadow {
+  opacity: 0.55;
+  transition: opacity 0.45s var(--ease-out);
+}
+
+.shattered-mirror.is-healing .mirror-near-shadow,
+.shattered-mirror.is-result .mirror-near-shadow {
+  opacity: 0;
+}
+
+.mirror-shard {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.62s var(--ease-out), stroke-opacity 0.55s var(--ease-out);
+}
+
+.shattered-mirror.is-ask .mirror-shard {
+  transform: scale(0.88);
+  stroke-opacity: 1;
+}
+
+.shattered-mirror.is-healing .mirror-shard,
+.shattered-mirror.is-result .mirror-shard {
+  transform: scale(0.992);
+  stroke-opacity: 0.72;
+}
+
+.mirror-layer-mid {
+  transform: translate3d(calc(var(--mx) * 4px), calc(var(--my) * 3px), 0px)
+    rotateY(calc(var(--mx) * 1.6deg))
+    rotateX(calc(var(--my) * -1.3deg));
+}
+
+.mirror-layer-near {
+  transform: translate3d(calc(var(--mx) * 14px), calc(var(--my) * 10px), 36px)
+    rotateY(calc(var(--mx) * 2.4deg))
+    rotateX(calc(var(--my) * -1.9deg));
+}
+
+.shattered-mirror.is-healing .mirror-layer-mid,
+.shattered-mirror.is-healing .mirror-layer-near,
+.shattered-mirror.is-result .mirror-layer-mid,
+.shattered-mirror.is-result .mirror-layer-near {
+  transform: translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg);
+  transition: transform 0.62s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirror-shard,
+  .mirror-layer {
+    transform: none;
+    transition: none;
+  }
+}

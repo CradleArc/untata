@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/generate-og.mjs && astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler pages deploy dist --project-name=untata",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=untata",
     "dev:pages": "npm run build && wrangler pages dev dist",
     "db:local": "wrangler d1 execute untata --local --file=./schema.sql",
     "db:remote": "wrangler d1 execute untata --remote --file=./schema.sql"

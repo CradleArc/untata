@@ -1,7 +1,6 @@
 /**
  * Case 数据模型校验器
- * 核心模型：仅保留 问题 (question)、选项 (options)、分类 (category)、期数与日期
- * 彻底移除 12:10 (time) 与 场景描述 (scene)
+ * 核心模型：仅保留 问题 (question)、选项 (options)、分类 (category) 与日期 (date)
  */
 
 export const REQUIRED_LOCALES = ['en', 'zh'];
@@ -15,10 +14,6 @@ export function validateCase(input) {
 
   if (!input.id || typeof input.id !== 'string' || !/^[a-z0-9-]+$/.test(input.id)) {
     errors.push('id is required (kebab-case string, e.g. "conflict-041").');
-  }
-
-  if (input.caseNumber != null && typeof input.caseNumber !== 'number' && typeof input.caseNumber !== 'string') {
-    errors.push('caseNumber must be a string or number if provided.');
   }
 
   if (!input.category || typeof input.category !== 'string') {

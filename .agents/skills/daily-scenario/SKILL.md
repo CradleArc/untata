@@ -5,67 +5,45 @@ description: Use when creating, reviewing, localizing, or publishing Untata's da
 
 # Daily Scenario
 
-每天一期。用户在输入框写一句真实听过的话，系统把它归到细分类，用分布回答他。题面只负责把人带进那个情境。
+## Overview
 
-## 一期的样子
+One case per day. Users type a real line they heard or almost sent; the system maps it to a sub-cluster and mirrors the collective distribution back. The prompt only sets the scene—never offers options or commentary.
 
-- 期号 + 日期（上海时间）
-- 四语题面，各自带场景
-- 题面不给选项；用户自己写那句话
+## Prompt Craft
 
-## 题面怎么写
+- **Single job**: Trigger recall of a real line that fits the input box. A concrete frame, deadpan observation, or moment works better than a survey question; zero narration, explanation, or judgment.
+- **Independent cultural rewrite**:
+  - `zh`: WeChat boundaries and unspoken subtext.
+  - `zh-TW`: Natural Taiwanese phrasing and `「」` punctuation.
+  - `en`: Talking stage and undefined relationship tension.
+  - `ja`: Reading the air (*kuuki wo yomu*) and slow fade (*shizen shoumetsu*).
 
-- 只做一件事：让人想起一句能填进输入框的话。问句、白描、丢一个瞬间都行，不必是提问。
-- 首选具体画面，不写旁白，不写解释，不替当事人下判断。
-- 克制，不煽情；一句话是当时的一个瞬间，不是原因，也不是道理。
-- 四语各写各的，不直译：中文写微信里的边界和话外音，繁中用台湾说法与标点，英文写 talking stage 与不定义关系，日文写读空气与自然消滅。
+## Taxonomy & Schema
 
-三种形态，轮着用，一周内不重样：
+Two-layer taxonomy: **scene** (`ex`, `crush`, `conflict`) sets the context; **sub-clusters** classify user input (shared across scenes, never shown as pickable options).
 
-- 认领一句话：`An ex liked your story at 2 a.m. The line that followed.`
-- 认领一个动作：`The week you stopped double-texting. What you actually sent.`
-- 认领一个时刻：`Cold war, day three. The message you almost sent.`
+| Scene | Scope |
+| --- | --- |
+| `ex` | Past relationship, post-breakup, no-contact |
+| `crush` | Ambiguity, talking stage |
+| `conflict` | Cold war, pulling back |
 
-## 分类
+- Per-locale `category` may differ across languages; never force a literal match.
+- Verify expected user inputs are covered by existing sub-clusters before publishing; add missing sub-clusters first if needed.
 
-两层。场景定位置，细分簇接住输入，同一个簇可被多个场景共用。
+| Field | Rule |
+| --- | --- |
+| `id` | `case-YYYY-MM-DD`, matching `date` |
+| `date` | Target day in Asia/Shanghai time |
+| `category` | Top-level fallback using the most frequent scene across the 4 locales |
+| `locales` | `en`, `zh`, `zh-TW`, `ja` — each with `category` and `question` |
 
-| 层 | 说明 |
-| ex | 旧关系、断联之后 |
-| crush | 暧昧、talking stage |
-| conflict | 冷战、退回距离 |
+## Execution
 
-- 场景只用 ex / crush / conflict，每语可以不同，不直译。
-- 细分簇是挂在场景下的原话词典，性质是归类用，不是给用户挑的选项。
-- 每期确认题面引出的真实输入，能被现有簇接住；接不住就先补簇，别出题。
-
-## 字段
-
-| 字段 | 写法 |
-| id | `case-YYYY-MM-DD`，与 date 同一天 |
-| caseNumber | 三位数，现有最大编号 +1，不按日期倒推 |
-| date | 当天，上海时间 |
-| time | `12:00`，仅页面展示 |
-| category | 顶层兜底，取四语里出现最多的场景 |
-| locales | 四语，各含 category 与 question |
-
-## 硬性约束
-
-1. 四语齐全 en / zh / zh-TW / ja，缺一不发。
-2. 零 emoji。
-3. 任何语言都不出现医疗、健康、疗愈、心理诊断、临床一类词。
-
-## 每天怎么做
-
-1. 读题库最上面几期，记下最近题材，避免撞题。
-2. **第一段交给 subagent，只取证。** 找近三周真实热点（中文：微博、小红书；英文：Reddit、TikTok；日文：X），每条附链接与发布日期，找不到就写“未找到”，不许拿季节性感受顶替。回传素材 + 2–3 个候选角度。
-3. **主对话定角度**，核对素材真伪，再把方向交回 subagent 出四语。任务书要带上：题面是引导不是提问、四语各写不直译、场景只三选一、输入要能被现有簇接住。
-4. 一次呈现：素材（链接 + 日期）＋四语题面＋各自场景，等确认再动文件。
-5. 写进题库最上面。构建只查语法、不查四语是否齐全，自己数一遍。
-6. 发布只在被要求时做：先入库，再部署，最后确认库里确实有这一条。接口会退回本地题库，用接口看得见不算数。
-
-## 素材标准
-
-- 三周内，有具体日期和来源。
-- 不拿一两年前的旧梗当新闻。
-- 日文侧常缺近期素材，缺就直说缺，不要拿季节性感受冒充热点。
+1. **Audit recent cases**: Read the top entries in the cases file to avoid repeating recent themes or forms.
+2. **Gather evidence (`subagent`, read-only research)**: Search recent <=3-week discussions (`zh`: Weibo/Xiaohongshu, `en`: Reddit/TikTok, `ja`: X) with exact URL + publish date, returning verified material and 2–3 candidate angles. Never pad missing trends (especially `ja`) with generic seasonal feelings—state `"not found"` honestly.
+3. **Lock angle & draft (`subagent`)**: Main thread picks the angle and verifies sources, then delegates 4-locale drafting with scene selection and sub-cluster coverage check.
+4. **Gate with `expression-check`**: Audit all 4 locales before presenting.
+5. **Confirm before editing**: Present verified sources (URL + date), 4-locale drafts, and per-locale scenes together; wait for user approval.
+6. **Commit & verify**: Prepend to the top of the cases file, manually verify all 4 locales are present (build checks syntax only), and run `npm run build`.
+7. **Publish (only when requested)**: Seed the database first, deploy, then verify the record directly in the database (API reads may fall back to local files).

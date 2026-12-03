@@ -1,37 +1,50 @@
 :root {
-  /* ── 清透镜像微光 (Airy Crystal Mirror & Warm Amber Accent) ── */
-  --bg: #11192b;
-  --bg-deep: #0d1322;
-  --bg-raise: #182338;
-  --bg-surface: rgba(255, 255, 255, 0.055);
-  --bg-surface-elevated: rgba(255, 255, 255, 0.09);
+  /* ── Night Ledger: 墨夜底色 + 黄铜微光 + 月光冷调 ──
+     三色结构: 深墨场域 60% / 抬升表面 30% / 黄铜焦点 10% */
+  --bg: #0e1319;
+  --bg-deep: #070a0e;
+  --bg-raise: #141b24;
+  --bg-surface: rgba(244, 239, 230, 0.05);
+  --bg-surface-elevated: rgba(244, 239, 230, 0.085);
 
-  --snow: #f8fafc;
-  --snow-80: rgba(248, 250, 252, 0.88);
-  --snow-60: rgba(248, 250, 252, 0.65);
-  --snow-40: rgba(148, 163, 184, 0.55);
-  --snow-15: rgba(148, 163, 184, 0.16);
-  --snow-06: rgba(148, 163, 184, 0.06);
+  /* 暖象牙白：正文与标题 */
+  --snow: #f4efe6;
+  --snow-90: rgba(244, 239, 230, 0.9);
+  --snow-80: rgba(244, 239, 230, 0.78);
+  --snow-60: rgba(244, 239, 230, 0.56);
+  /* 冷雾灰：元信息与远景词 */
+  --snow-40: rgba(190, 200, 209, 0.52);
+  --snow-15: rgba(190, 200, 209, 0.15);
+  --snow-06: rgba(190, 200, 209, 0.06);
 
-  --line: rgba(255, 255, 255, 0.08);
-  --line-soft: rgba(255, 255, 255, 0.04);
-  --line-highlight: rgba(255, 255, 255, 0.18);
+  --line: rgba(244, 239, 230, 0.09);
+  --line-soft: rgba(244, 239, 230, 0.05);
+  --line-highlight: rgba(244, 239, 230, 0.2);
 
-  --accent: #f59e0b;
-  --accent-light: #fbbf24;
-  --accent-glow: rgba(245, 158, 11, 0.35);
+  /* 黄铜焦点：只在真正的动作与命中处出现 */
+  --accent: #e0a256;
+  --accent-light: #f5cd90;
+  --accent-deep: #b1782f;
+  --accent-glow: rgba(224, 162, 86, 0.32);
   --amber: var(--accent);
+  --cool: #a6c0d2;
 
   --bg-dark: var(--bg);
 
   --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans',
     'Microsoft YaHei', system-ui, sans-serif;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', 'Songti TC',
-    'Noto Serif CJK SC', 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Times New Roman',
-    serif;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', 'Songti TC', 'Yu Mincho',
+    'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif CJK SC', 'Times New Roman', serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
 
   --ease-state: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-text: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --page-gutter: clamp(20px, 4.5vw, 64px);
 }
 
 * {
@@ -41,8 +54,8 @@
 }
 
 ::selection {
-  background: rgba(245, 158, 11, 0.32);
-  color: #ffffff;
+  background: rgba(224, 162, 86, 0.28);
+  color: #fffdf8;
 }
 
 html,
@@ -59,15 +72,31 @@ body {
   color: var(--snow);
   background-color: var(--bg-deep);
   background-image:
-    /* 顶部清透天光：干净的浅蓝微光，拉开上下明暗纵深 */
-    radial-gradient(90% 48% at 50% -4%, rgba(96, 165, 250, 0.20) 0%, rgba(56, 189, 248, 0.06) 45%, transparent 76%),
-    /* 中央共振核微光：托起同心环与玻璃胶囊的层次 */
-    radial-gradient(48% 42% at 50% 45%, rgba(59, 130, 246, 0.12) 0%, transparent 74%),
-    /* 立体基底：中央通透深蓝过渡至四周深邃夜色 */
-    radial-gradient(120% 105% at 50% 44%, #172642 0%, #0d1526 54%, #060a14 100%);
+    /* 顶部冷月光：只做极轻的边缘提亮 */
+    radial-gradient(72% 50% at 14% -8%, rgba(126, 166, 190, 0.11) 0%, transparent 68%),
+    radial-gradient(60% 40% at 92% -6%, rgba(96, 132, 164, 0.07) 0%, transparent 70%),
+    /* 中央桌灯：温柔的暖光，托住提问与输入 */
+    radial-gradient(58% 48% at 50% 44%, rgba(224, 162, 86, 0.085) 0%, transparent 72%),
+    /* 底部反光：给页面一个可站立的地面 */
+    radial-gradient(80% 42% at 50% 108%, rgba(224, 162, 86, 0.09) 0%, transparent 70%),
+    /* 墨色基底：从上到下逐层沉入夜色 */
+    linear-gradient(180deg, #141b25 0%, #0e141c 42%, #080b10 100%);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   position: relative;
+  text-rendering: optimizeLegibility;
+}
+
+/* 细微胶片颗粒：消除渐变色带，让深色表面有实体感 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
 }
 
 h1,
@@ -82,7 +111,7 @@ h5 {
 :focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: 4px;
-  border-radius: 0;
+  border-radius: 2px;
 }
 
 .home-dark {
@@ -103,38 +132,51 @@ h5 {
 
 /* ── 页脚 ─────────────────────────────── */
 .footer {
+  position: relative;
   flex: none;
   width: min(calc(100% - clamp(40px, 10vw, 128px)), 1180px);
   margin: 0 auto;
-  padding: 22px 0 max(26px, env(safe-area-inset-bottom));
+  padding: 26px 0 max(30px, env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 24px;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--snow-40);
-  letter-spacing: 0.004em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
 }
 
 .footer-disclaimer {
   max-width: 540px;
   line-height: 1.65;
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 .footer-bottom {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   white-space: nowrap;
 }
 
 .footer-links {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.16em;
 }
 
 .footer-links a,
@@ -167,11 +209,30 @@ h5 {
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    font-size: 10.5px;
+    padding-top: 22px;
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
   }
+
+  .footer::before {
+    left: 8%;
+    right: 8%;
+  }
+
   .footer-bottom {
     justify-content: center;
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

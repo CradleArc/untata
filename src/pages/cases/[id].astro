@@ -17,7 +17,7 @@ const lang = 'en';
 const { caseItem } = Astro.props;
 const loc = caseItem.locales[lang] || caseItem.locales.en;
 const title = `${loc.question} · Untata`;
-const description = `Untata Relationship Consensus CASE #${caseItem.caseNumber}: ${loc.question} Share the exact line you heard and explore the public consensus distribution.`;
+const description = `Untata Relationship Consensus: ${loc.question} Share the exact line you heard and explore the public consensus distribution.`;
 const canonical = `${SITE}/cases/${caseItem.id}`;
 ---
 
@@ -30,6 +30,7 @@ const canonical = `${SITE}/cases/${caseItem.id}`;
       description={description}
       canonical={canonical}
       alternates={casesAlternates(caseItem.id)}
+      ogImage={`${SITE}/og/${caseItem.id}-${lang}.png`}
     />
   </head>
   <body class="page-home">

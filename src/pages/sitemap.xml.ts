@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
-import { SITE, homeAlternates, casesAlternates } from '../lib/seo.js';
+import { SITE, homeAlternates, casesAlternates, linesAlternates } from '../lib/seo.js';
 import { getAllCases } from '../jury/cases.js';
+import { getAllLineEntries } from '../lib/lines-seo.js';
 
-/** 站点地图在构建期生成，全量收录首页、往期索引、全部案件页与核心条款页 */
+/** 站点地图在构建期生成，全量收录首页、往期索引、全部案件页与单句长尾页 */
 export const GET: APIRoute = () => {
   const urls: string[] = homeAlternates()
     .filter((item) => item.hreflang !== 'x-default')
@@ -13,10 +14,18 @@ export const GET: APIRoute = () => {
     urls.push(item.href);
   }
 
-  // 全部具体案件页面（9案 * 4语言）
+  // 全部具体案件页面
   const allCases = getAllCases();
   for (const c of allCases) {
     for (const item of casesAlternates(c.id).filter((i) => i.hreflang !== 'x-default')) {
+      urls.push(item.href);
+    }
+  }
+
+  // 全部单句原话长尾页（66句 * 4语言 = 264页）
+  const allLines = getAllLineEntries();
+  for (const line of allLines) {
+    for (const item of linesAlternates(line.slug).filter((i) => i.hreflang !== 'x-default')) {
       urls.push(item.href);
     }
   }

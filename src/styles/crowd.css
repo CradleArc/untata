@@ -5,7 +5,7 @@
 .crowd-field {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 3;
   pointer-events: auto;
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -107,4 +107,10 @@
 
 .crowd-field.is-resolved .crowd-canvas {
   pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .crowd-field {
+    display: none;
+  }
 }

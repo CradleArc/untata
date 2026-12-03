@@ -2,6 +2,19 @@ import React, { useEffect, useRef, useState } from 'react';
 import { domToBlob } from 'modern-screenshot';
 import { t } from '../../i18n/index.js';
 import { getCategoryName } from '../categories.js';
+import { buildMirrorShards, MirrorShardDefs } from '../modules/mirror-facets.jsx';
+
+const CARD_W = 430;
+const CARD_H = 573;
+const CARD_SHARDS = buildMirrorShards({
+  width: CARD_W,
+  height: CARD_H,
+  cols: 7,
+  rows: 10,
+  extraCount: 34,
+  maxNeighborDist: 200,
+  shardScale: 0.88,
+});
 
 function stripQuotes(str) {
   return String(str || '').replace(/^[“”"'‘’「」『』]+|[“”"'‘’「」『』]+$/g, '').trim();
@@ -14,6 +27,7 @@ export default function ShareModal({
   lang = 'en',
   quote = '',
   pct = 0,
+  showHeroPct,
   statement = '',
   countLabel = '',
   category = '',
@@ -47,6 +61,9 @@ export default function ShareModal({
   const questionText = locale.question || caseItem.question || '';
   const displayCategory = category || getCategoryName(caseItem.category, lang);
   const isCustom = bucketId === 'custom';
+  const shouldShowHeroPct = (showHeroPct ?? !isCustom) && pct > 0;
+  const [quoteOpen, quoteClose] = lang === 'ja' ? ['「', '」'] : ['“', '”'];
+  const cleanHeroQuote = stripQuotes(quote);
 
   // 使用 modern-screenshot 直接导出预览卡片 DOM，保证 100% 所见即所得与极速导出
   const handleSaveImage = async () => {
@@ -57,11 +74,11 @@ export default function ShareModal({
         scale: 3,
         type: 'image/jpeg',
         quality: 0.92,
-        backgroundColor: '#090f1d',
+        backgroundColor: '#080c11',
       });
       if (!blob) return;
 
-      const fileName = `untata-card-${caseItem.caseNumber}.jpg`;
+      const fileName = `untata-card-${caseItem.id}.jpg`;
       const link = document.createElement('a');
       link.download = fileName;
       link.href = URL.createObjectURL(blob);
@@ -114,13 +131,61 @@ export default function ShareModal({
 
         {/* 1:1 视界镜像海报主体 */}
         <div ref={cardRef} className="share-card-frame">
+          <svg
+            className="share-card-facets"
+            viewBox={`0 0 ${CARD_W} ${CARD_H}`}
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+            aria-hidden="true"
+          >
+            <MirrorShardDefs idPrefix="share-shard" />
+            <g strokeWidth="0.55" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.65">
+              {CARD_SHARDS.far.map((shard, idx) => (
+                <polygon
+                  key={`far-${idx}`}
+                  points={shard.pointsAttr}
+                  fill={`url(#share-shard-${shard.gradientName})`}
+                  stroke={shard.stroke}
+                />
+              ))}
+            </g>
+            <g strokeWidth="0.65" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
+              {CARD_SHARDS.mid.map((shard, idx) => (
+                <polygon
+                  key={`mid-${idx}`}
+                  points={shard.pointsAttr}
+                  fill={`url(#share-shard-${shard.gradientName})`}
+                  stroke={shard.stroke}
+                />
+              ))}
+            </g>
+            <g opacity="0.55" transform="translate(0, 6)">
+              {CARD_SHARDS.near.map((shard, idx) => (
+                <polygon
+                  key={`near-shadow-${idx}`}
+                  points={shard.pointsAttr}
+                  fill="rgba(4, 6, 9, 0.72)"
+                />
+              ))}
+            </g>
+            <g strokeWidth="0.85" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
+              {CARD_SHARDS.near.map((shard, idx) => (
+                <polygon
+                  key={`near-${idx}`}
+                  points={shard.pointsAttr}
+                  fill={`url(#share-shard-${shard.gradientName})`}
+                  stroke={shard.stroke}
+                />
+              ))}
+            </g>
+          </svg>
           <div className="share-card-stardust" aria-hidden="true" />
 
           {/* 顶部标示 */}
           <div className="share-card-header">
             <span className="share-card-brand">UNTATA</span>
             <span className="share-card-issue">
-              #{caseItem.caseNumber} · {displayCategory}
+              {displayCategory}
             </span>
           </div>
 
@@ -130,38 +195,43 @@ export default function ShareModal({
             <div className="share-card-question-divider" aria-hidden="true" />
           </div>
 
-          {/* 主页结果 1:1 镜像视界：问题直承回答，去掉冗余标签 */}
+          {/* 主页结果 1:1 镜像视界：以台词原话为主角，无群体比例时留白 */}
           <div className="share-card-body">
-            <h2 className="share-card-hero-quote">{stripQuotes(quote)}</h2>
+            <h2 className="share-card-hero-quote">
+              {cleanHeroQuote ? `${quoteOpen}${cleanHeroQuote}${quoteClose}` : ''}
+            </h2>
 
-            {!isCustom && (
-              <div className="share-card-hero-pct">
-                <span className="pct-num">{pct}</span>
-                <span className="pct-sign">%</span>
-              </div>
+            {shouldShowHeroPct && (
+              <>
+                <div className="share-card-hero-pct">
+                  <span className="pct-num">{pct}</span>
+                  <span className="pct-sign">%</span>
+                </div>
+                <div className="share-card-subline">
+                  <span>{t(lang, 'share.consensusLine')}</span>
+                </div>
+              </>
             )}
 
-            <div className="share-card-subline">
-              <span>{statement}</span>
-            </div>
-
-            {/* 极简细线群体共识列表（Top 3，去框线留足呼吸感） */}
-            <div className="share-card-satellites">
-              {topRows.slice(0, 3).map((row, index) => {
-                const isUserChoice = row.id === bucketId;
-                const rowPct = Math.round(row.pct || 0);
-                const tierLevel = isUserChoice || index === 0 ? 1 : index <= 2 ? 2 : index <= 5 ? 3 : 4;
-                return (
-                  <div
-                    key={row.id || index}
-                    className={`share-satellite-node tier-${tierLevel} ${isUserChoice ? 'is-user-choice' : ''}`}
-                  >
-                    <span className="share-satellite-pct">{rowPct}%</span>
-                    <span className="share-satellite-quote">{stripQuotes(row.text || row.tag)}</span>
-                  </div>
-                );
-              })}
-            </div>
+            {/* 极简细线群体共识列表（Top 3，无 >0% 选项时不渲染空容器） */}
+            {topRows.length > 0 && (
+              <div className="share-card-satellites">
+                {topRows.slice(0, 3).map((row, index) => {
+                  const isUserChoice = row.id === bucketId;
+                  const rowPct = Math.round(row.pct || 0);
+                  const tierLevel = isUserChoice || index === 0 ? 1 : index <= 2 ? 2 : index <= 5 ? 3 : 4;
+                  return (
+                    <div
+                      key={row.id || index}
+                      className={`share-satellite-node tier-${tierLevel} ${isUserChoice ? 'is-user-choice' : ''}`}
+                    >
+                      <span className="share-satellite-pct">{rowPct}%</span>
+                      <span className="share-satellite-quote">{stripQuotes(row.text || row.tag)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* 底部印记 */}

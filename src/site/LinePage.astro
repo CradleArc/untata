@@ -1,0 +1,272 @@
+---
+import SiteHead from './SiteHead.astro';
+import SiteFooter from './SiteFooter.astro';
+import { LOCALES, localeOf } from '../i18n/index.js';
+import { linesAlternates, SITE } from '../lib/seo.js';
+import '../styles/base.css';
+
+const { lang = 'en', data } = Astro.props;
+const base = LOCALES[lang]?.home.replace(/\/$/, '') || '';
+const canonical = `${SITE}${base}/lines/${data.slug}`;
+const homeHref = LOCALES[lang]?.home || '/';
+const caseHref = `${base}/cases/${data.matchingCaseId}`;
+const htmlLang = localeOf(lang).htmlLang;
+
+const COPY = {
+  en: {
+    title: `${data.lineText} — How many others heard it · Untata`,
+    description: `Heard ${data.lineText} (${data.categoryName})? See how many others heard something similar, or add the exact line you remember on Untata.`,
+    lead: `A line people often hear in ${data.categoryName}. Untata records how many others heard something similar — without advice or judgment.`,
+    cta: 'See how many heard this',
+    related: `Other lines in ${data.categoryName}`,
+    brand: 'Untata',
+  },
+  zh: {
+    title: `${data.lineText} — 多少人听过这句话 · Untata`,
+    description: `在${data.categoryName}里听过${data.lineText}？看看有多少人听过类似的话，或在 Untata 写下你记住的原话。`,
+    lead: `这是${data.categoryName}里常听到的一句原话。Untata 只记录有多少人听过类似的话，不作对错评判。`,
+    cta: '看看多少人听过',
+    related: `${data.categoryName}里的其他原话`,
+    brand: 'Untata',
+  },
+  'zh-TW': {
+    title: `${data.lineText} — 多少人聽過這句話 · Untata`,
+    description: `在${data.categoryName}裡聽過${data.lineText}？看看有多少人聽過類似的話，或在 Untata 寫下你記住的原話。`,
+    lead: `這是${data.categoryName}裡常聽到的一句原話。Untata 只記錄有多少人聽過類似的話，不作對錯評判。`,
+    cta: '看看多少人聽過',
+    related: `${data.categoryName}裡的其他原話`,
+    brand: 'Untata',
+  },
+  ja: {
+    title: `${data.lineText} — 同じ言葉を聞いた人はどれくらい · Untata`,
+    description: `${data.categoryName}で${data.lineText}と言われたことはありますか？同じような言葉を聞いた人がどれくらいいるか見たり、覚えている一言をUntataに残したりできます。`,
+    lead: `${data.categoryName}の中でよく聞かれる一言です。Untataは助言も評価もせず、同じような言葉を聞いた人がどれくらいいるかだけを記録しています。`,
+    cta: '何人聞いたか見る',
+    related: `${data.categoryName}でよく聞かれる他の言葉`,
+    brand: 'Untata',
+  },
+};
+
+const copy = COPY[lang] || COPY.en;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <SiteHead
+      lang={lang}
+      title={copy.title}
+      description={copy.description}
+      canonical={canonical}
+      alternates={linesAlternates(data.slug)}
+      ogImage={`${SITE}/og/${data.matchingCaseId}-${lang}.png`}
+    />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: copy.title,
+        description: copy.description,
+        url: canonical,
+        inLanguage: htmlLang,
+        isPartOf: {
+          '@type': 'WebSite',
+          name: 'Untata',
+          url: SITE,
+        },
+      })}
+    />
+  </head>
+  <body class="line-seo-body">
+    <header class="line-seo-header">
+      <a class="line-seo-brand" href={homeHref}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.2" />
+          <path d="M8.2 9v3.6a3.8 3.8 0 0 0 7.6 0V9" stroke-linecap="round" />
+        </svg>
+        <span>{copy.brand}</span>
+      </a>
+    </header>
+
+    <main class="line-seo-main">
+      <article class="line-seo-hero">
+        <p class="line-seo-kicker">{data.categoryName}</p>
+        <h1 class="line-seo-title">{data.lineText}</h1>
+        <p class="line-seo-lead">{copy.lead}</p>
+        <a class="line-seo-cta" href={caseHref}>{copy.cta} →</a>
+      </article>
+
+      <section class="line-seo-related" aria-label={copy.related}>
+        <h2 class="line-seo-related-title">{copy.related}</h2>
+        <ul class="line-seo-list">
+          {data.relatedLines.map((item) => (
+            <li>
+              <a class="line-seo-card" href={`${base}/lines/${item.slug}`}>
+                <span class="line-seo-card-text">{item.text}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <SiteFooter lang={lang} />
+  </body>
+</html>
+
+<style>
+  .line-seo-body {
+    margin: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-deep);
+    background-image:
+      radial-gradient(60% 45% at 50% 38%, rgba(224, 162, 86, 0.07) 0%, transparent 72%),
+      radial-gradient(80% 50% at 12% -10%, rgba(126, 166, 190, 0.09) 0%, transparent 70%),
+      linear-gradient(180deg, #141b25 0%, #0e141c 45%, #080b10 100%);
+    color: var(--snow);
+    font-family: var(--sans);
+  }
+
+  .line-seo-header {
+    padding: 26px clamp(20px, 5vw, 48px);
+  }
+
+  .line-seo-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--snow-80);
+    text-decoration: none;
+    font-size: 12.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .line-seo-brand svg {
+    color: var(--accent);
+  }
+
+  .line-seo-main {
+    flex: 1;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(28px, 6vh, 64px) 24px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  .line-seo-hero {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .line-seo-kicker {
+    margin: 0;
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .line-seo-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.24;
+    letter-spacing: -0.022em;
+    color: var(--snow);
+    max-width: 700px;
+    text-wrap: balance;
+  }
+
+  .line-seo-lead {
+    margin: 0;
+    max-width: 560px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--snow-60);
+    text-wrap: balance;
+  }
+
+  .line-seo-cta {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 26px;
+    border-radius: 999px;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: #17120a;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 14px 34px -12px rgba(224, 162, 86, 0.6);
+    transition: all 0.22s var(--ease-state);
+  }
+
+  .line-seo-cta:hover {
+    background: var(--accent-light);
+    border-color: var(--accent-light);
+    color: #17120a;
+    transform: translateY(-1px);
+  }
+
+  .line-seo-related {
+    border-top: 1px solid var(--line);
+    padding-top: 36px;
+  }
+
+  .line-seo-related-title {
+    margin: 0 0 18px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--snow-40);
+    text-align: center;
+  }
+
+  .line-seo-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .line-seo-card {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: rgba(244, 239, 230, 0.024);
+    border: 1px solid var(--line);
+    color: var(--snow-80);
+    text-decoration: none;
+    font-family: var(--serif);
+    font-size: 14.5px;
+    line-height: 1.45;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+
+  .line-seo-card:hover {
+    border-color: rgba(224, 162, 86, 0.35);
+    background: rgba(224, 162, 86, 0.05);
+    color: var(--snow);
+  }
+</style>

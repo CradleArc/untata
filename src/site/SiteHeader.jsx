@@ -11,11 +11,10 @@ export default function SiteHeader({ lang = 'en', langLinks = null, theme = 'lig
   const archivesUrl = (LOCALES[lang]?.home.replace(/\/$/, '') || '') + '/cases';
 
   const [open, setOpen] = useState(false);
-  const [pendingLang, setPendingLang] = useState(null);
   const wrapRef = useRef(null);
 
   useEffect(() => {
-    if (!open && !pendingLang) return undefined;
+    if (!open) return undefined;
 
     const onPointerDown = (event) => {
       if (wrapRef.current && !wrapRef.current.contains(event.target)) setOpen(false);
@@ -23,7 +22,6 @@ export default function SiteHeader({ lang = 'en', langLinks = null, theme = 'lig
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         setOpen(false);
-        setPendingLang(null);
       }
     };
 
@@ -33,18 +31,7 @@ export default function SiteHeader({ lang = 'en', langLinks = null, theme = 'lig
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [open, pendingLang]);
-
-  const handleConfirmSwitch = () => {
-    if (!pendingLang) return;
-    try {
-      sessionStorage.setItem('untata.lang.switched', 'true');
-    } catch {
-      // ignore
-    }
-    const targetUrl = links[pendingLang] || homeLinks()[pendingLang];
-    window.location.href = targetUrl;
-  };
+  }, [open]);
 
   return (
     <header className={`site-header ${theme === 'dark' ? 'is-dark' : ''}`}>
@@ -65,6 +52,10 @@ export default function SiteHeader({ lang = 'en', langLinks = null, theme = 'lig
         <span className="site-mark-word">Untata</span>
       </a>
 
+      <p className="site-tagline">
+        {t(lang, 'header.tagline')}
+      </p>
+
       <div className="site-actions">
         <button
           type="button"
@@ -72,19 +63,6 @@ export default function SiteHeader({ lang = 'en', langLinks = null, theme = 'lig
           onClick={() => window.dispatchEvent(new CustomEvent('open-policy', { detail: 'guide' }))}
         >
           {t(lang, 'header.guide')}
-        </button>
-        <button
-          type="button"
-          className="site-nav-archives"
-          onClick={() => {
-            if (onOpenArchives) {
-              onOpenArchives();
-            } else {
-              window.location.href = archivesUrl;
-            }
-          }}
-        >
-          {t(lang, 'header.archives')}
         </button>
         <div className="site-lang-wrap" ref={wrapRef}>
           <button
@@ -120,13 +98,14 @@ export default function SiteHeader({ lang = 'en', langLinks = null, theme = 'lig
                       href={links[code] || homeLinks()[code]}
                       hrefLang={LOCALES[code].htmlLang}
                       className={current ? 'is-on' : ''}
-                      onClick={(e) => {
+                      onClick={() => {
+                        setOpen(false);
                         if (!current) {
-                          e.preventDefault();
-                          setOpen(false);
-                          setPendingLang(code);
-                        } else {
-                          setOpen(false);
+                          try {
+                            sessionStorage.setItem('untata.lang.switched', 'true');
+                          } catch {
+                            // ignore
+                          }
                         }
                       }}
                     >
@@ -144,44 +123,6 @@ export default function SiteHeader({ lang = 'en', langLinks = null, theme = 'lig
           )}
         </div>
       </div>
-
-      {/* 语言切换确认微模态 */}
-      {pendingLang && (
-        <div
-          className="switch-dialog-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setPendingLang(null);
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-label={t(lang, 'switchModal.title', { target: LOCALES[pendingLang]?.name })}
-        >
-          <div className="switch-dialog-box">
-            <h3 className="switch-dialog-title">
-              {t(lang, 'switchModal.title', { target: LOCALES[pendingLang]?.name })}
-            </h3>
-            <p className="switch-dialog-desc">
-              {t(lang, 'switchModal.desc')}
-            </p>
-            <div className="switch-dialog-actions">
-              <button
-                type="button"
-                className="switch-btn-cancel"
-                onClick={() => setPendingLang(null)}
-              >
-                {t(lang, 'switchModal.cancel')}
-              </button>
-              <button
-                type="button"
-                className="switch-btn-confirm"
-                onClick={handleConfirmSwitch}
-              >
-                {t(lang, 'switchModal.confirm')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </header>
   );
 }

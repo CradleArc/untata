@@ -7,6 +7,9 @@
 @import './styles/animations.css';
 @import './styles/header.css';
 @import './styles/stage.css';
+@import './styles/mirror.css';
+@import './styles/ask.css';
+@import './styles/result.css';
 @import './styles/crowd.css';
 @import './styles/drawer.css';
 @import './styles/archive.css';

@@ -24,11 +24,32 @@ export {
  */
 export const CASES_SEED = [
   {
+    id: 'case-2026-12-02',
+    category: 'conflict',
+    date: '2026-12-02',
+    locales: {
+      zh: {
+        category: 'conflict',
+        question: '说了周末想留给自己，微信上回过来的那一句。',
+      },
+      'zh-TW': {
+        category: 'conflict',
+        question: '說好今晚想自己打電動，LINE 跳出來的那句話。',
+      },
+      en: {
+        category: 'conflict',
+        question: 'You asked for one night to yourself. The text that came back.',
+      },
+      ja: {
+        category: 'conflict',
+        question: '自分の趣味を優先した夜、LINEに返ってきた一言。',
+      },
+    },
+  },
+  {
     id: 'case-2026-11-24',
-    caseNumber: '024',
     category: 'conflict',
     date: '2026-11-26',
-    time: '12:00',
     locales: {
       zh: {
         category: 'conflict',
@@ -50,10 +71,8 @@ export const CASES_SEED = [
   },
   {
     id: 'ex-018',
-    caseNumber: '018',
     category: 'ex',
     date: '2026-11-24',
-    time: '12:00',
     locales: {
       zh: {
         category: 'ex',
@@ -75,10 +94,8 @@ export const CASES_SEED = [
   },
   {
     id: 'crush-042',
-    caseNumber: '042',
     category: 'crush',
     date: '2026-11-25',
-    time: '12:00',
     locales: {
       zh: {
         category: 'crush',
@@ -100,10 +117,8 @@ export const CASES_SEED = [
   },
   {
     id: 'conflict-041',
-    caseNumber: '041',
     category: 'conflict',
     date: '2026-11-27',
-    time: '12:00',
     locales: {
       zh: {
         category: 'conflict',
@@ -179,7 +194,6 @@ export function enrichCase(item) {
 
   return {
     ...item,
-    caseNumber: item.caseNumber || (typeof item.id === 'string' ? item.id.split('-')[1] : null) || '001',
     category: defaultCategory,
     locales: enrichedLocales,
   };

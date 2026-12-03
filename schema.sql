@@ -19,10 +19,8 @@ CREATE INDEX IF NOT EXISTS votes_label_idx
 -- Untata · dynamic cases table for API uploads
 CREATE TABLE IF NOT EXISTS cases (
   id           TEXT PRIMARY KEY,
-  case_number  INTEGER NOT NULL,
   category     TEXT NOT NULL,
   publish_date TEXT NOT NULL,
-  time         TEXT,
   data         TEXT NOT NULL,
   created_at   INTEGER NOT NULL
 );
