@@ -1,0 +1,754 @@
+{
+  "labels": [
+    {
+      "id": "avoidance",
+      "labels": {
+        "en": "Avoidance",
+        "zh": "回避",
+        "zh-TW": "迴避",
+        "ja": "回避"
+      },
+      "aliases": {
+        "en": [
+          "avoid",
+          "avoidance",
+          "dodge",
+          "run away",
+          "shut down",
+          "avoiding me",
+          "dodging me",
+          "won’t face it",
+          "won't talk about it"
+        ],
+        "zh": [
+          "回避",
+          "逃避",
+          "躲着",
+          "不想面对",
+          "躲开",
+          "逃避问题",
+          "躲着我",
+          "躲我",
+          "不想谈这个",
+          "避而不谈"
+        ],
+        "zh-TW": [
+          "迴避",
+          "逃避",
+          "躲著",
+          "不想面對",
+          "躲開",
+          "逃避問題",
+          "躲著我",
+          "躲我",
+          "不想談這個",
+          "避而不談"
+        ],
+        "ja": [
+          "回避",
+          "逃げる",
+          "向き合わない",
+          "避ける",
+          "逃げ腰",
+          "避けてる",
+          "逃げてる",
+          "話を避ける"
+        ]
+      }
+    },
+    {
+      "id": "breadcrumbing",
+      "labels": {
+        "en": "Breadcrumbing",
+        "zh": "吊着",
+        "zh-TW": "吊著",
+        "ja": "吊り"
+      },
+      "aliases": {
+        "en": [
+          "breadcrumbing",
+          "hot and cold",
+          "stringing along",
+          "mixed signals",
+          "keep me hanging"
+        ],
+        "zh": [
+          "吊着",
+          "忽冷忽热",
+          "若即若离",
+          "养鱼",
+          "备胎",
+          "给点希望"
+        ],
+        "zh-TW": [
+          "吊著",
+          "忽冷忽熱",
+          "若即若離",
+          "養魚",
+          "備胎",
+          "給點希望"
+        ],
+        "ja": [
+          "吊り",
+          "冷たくしたり優しくしたり",
+          "脈ありそうでない",
+          "キープ",
+          "引き止める"
+        ]
+      }
+    },
+    {
+      "id": "deflection",
+      "labels": {
+        "en": "Deflection",
+        "zh": "转移话题",
+        "zh-TW": "轉移話題",
+        "ja": "話をそらす"
+      },
+      "aliases": {
+        "en": [
+          "deflection",
+          "deflect",
+          "change the subject",
+          "turn it around",
+          "blame shifting",
+          "whataboutism"
+        ],
+        "zh": [
+          "转移话题",
+          "反过来说你",
+          "倒打一耙",
+          "甩锅",
+          "避重就轻",
+          "反咬一口"
+        ],
+        "zh-TW": [
+          "轉移話題",
+          "反過來說你",
+          "倒打一耙",
+          "甩鍋",
+          "避重就輕",
+          "反咬一口"
+        ],
+        "ja": [
+          "話をそらす",
+          "逆ギレ",
+          "責任転嫁",
+          "論点をずらす",
+          "お前もだろ"
+        ]
+      }
+    },
+    {
+      "id": "silent-treatment",
+      "labels": {
+        "en": "Silent treatment",
+        "zh": "冷处理",
+        "zh-TW": "冷處理",
+        "ja": "無視"
+      },
+      "aliases": {
+        "en": [
+          "silent treatment",
+          "ghosting",
+          "ghosted",
+          "left on read",
+          "stonewalling",
+          "stopped replying"
+        ],
+        "zh": [
+          "冷处理",
+          "已读不回",
+          "消失",
+          "不回消息",
+          "冷战",
+          "沉默"
+        ],
+        "zh-TW": [
+          "冷處理",
+          "已讀不回",
+          "消失",
+          "不回訊息",
+          "冷戰",
+          "沉默"
+        ],
+        "ja": [
+          "無視",
+          "既読スルー",
+          "消える",
+          "返信しない",
+          "冷戦",
+          "黙り込む"
+        ]
+      }
+    },
+    {
+      "id": "future-faking",
+      "labels": {
+        "en": "Future faking",
+        "zh": "画饼",
+        "zh-TW": "畫餅",
+        "ja": "将来を匂わせる"
+      },
+      "aliases": {
+        "en": [
+          "future faking",
+          "someday",
+          "later",
+          "one day",
+          "when things settle down",
+          "stringing me along"
+        ],
+        "zh": [
+          "画饼",
+          "以后再说",
+          "等以后",
+          "将来",
+          "下次",
+          "等稳定了"
+        ],
+        "zh-TW": [
+          "畫餅",
+          "以後再說",
+          "等以後",
+          "將來",
+          "下次",
+          "等穩定了"
+        ],
+        "ja": [
+          "将来を匂わせる",
+          "いつか",
+          "そのうち",
+          "落ち着いたら",
+          "先延ばし"
+        ]
+      }
+    },
+    {
+      "id": "testing",
+      "labels": {
+        "en": "Testing the water",
+        "zh": "试探",
+        "zh-TW": "試探",
+        "ja": "探り"
+      },
+      "aliases": {
+        "en": [
+          "testing the water",
+          "testing me",
+          "feel you out",
+          "checking in",
+          "are you awake",
+          "just checking"
+        ],
+        "zh": [
+          "试探",
+          "探口风",
+          "在吗",
+          "睡了吗",
+          "随口问问",
+          "看看你反应"
+        ],
+        "zh-TW": [
+          "試探",
+          "探口風",
+          "在嗎",
+          "睡了嗎",
+          "隨口問問",
+          "看看你反應"
+        ],
+        "ja": [
+          "探り",
+          "試す",
+          "いる",
+          "起きてる",
+          "様子を見る",
+          "反応を見る"
+        ]
+      }
+    },
+    {
+      "id": "boundary",
+      "labels": {
+        "en": "Boundary",
+        "zh": "边界",
+        "zh-TW": "邊界",
+        "ja": "境界"
+      },
+      "aliases": {
+        "en": [
+          "boundary",
+          "just friends",
+          "situationship",
+          "no label",
+          "don't take it seriously",
+          "we never said",
+          "friends only",
+          "just a friend",
+          "we are not together",
+          "no strings"
+        ],
+        "zh": [
+          "边界",
+          "只是朋友",
+          "没确定关系",
+          "别当真",
+          "没说过",
+          "暧昧",
+          "朋友而已",
+          "只是朋友而已",
+          "没在一起",
+          "没在一起过",
+          "不算在一起"
+        ],
+        "zh-TW": [
+          "邊界",
+          "只是朋友",
+          "沒確定關係",
+          "別當真",
+          "沒說過",
+          "曖昧",
+          "朋友而已",
+          "只是朋友而已",
+          "沒在一起",
+          "沒在一起過",
+          "不算在一起"
+        ],
+        "ja": [
+          "境界",
+          "ただの友達",
+          "付き合ってない",
+          "本気にしないで",
+          "言ってない",
+          "曖昧",
+          "友達以上じゃない",
+          "恋人じゃない"
+        ]
+      }
+    },
+    {
+      "id": "off-topic",
+      "labels": {
+        "en": "Other",
+        "zh": "其他",
+        "zh-TW": "其他",
+        "ja": "その他"
+      },
+      "aliases": {
+        "en": [
+          "other",
+          "unrelated",
+          "off topic",
+          "not sure",
+          "none of these",
+          "something else"
+        ],
+        "zh": [
+          "其他",
+          "无关",
+          "说不上",
+          "都不是",
+          "别的话",
+          "不确定"
+        ],
+        "zh-TW": [
+          "其他",
+          "無關",
+          "說不上",
+          "都不是",
+          "別的話",
+          "不確定"
+        ],
+        "ja": [
+          "その他",
+          "関係ない",
+          "どれでもない",
+          "別の言葉",
+          "わからない"
+        ]
+      }
+    },
+    {
+      "id": "blame",
+      "labels": {
+        "en": "Blame",
+        "zh": "怪你",
+        "zh-TW": "怪你",
+        "ja": "責める"
+      },
+      "aliases": {
+        "en": [
+          "blame",
+          "your fault",
+          "too sensitive",
+          "overthinking",
+          "you're the problem",
+          "making a scene",
+          "stop overreacting",
+          "you're overreacting",
+          "making a big deal",
+          "too dramatic"
+        ],
+        "zh": [
+          "怪你",
+          "你的问题",
+          "太敏感",
+          "想太多",
+          "难沟通",
+          "别闹",
+          "别闹了",
+          "你能不能别闹",
+          "你又来了",
+          "你太敏感",
+          "你想太多",
+          "大惊小怪"
+        ],
+        "zh-TW": [
+          "怪你",
+          "你的問題",
+          "太敏感",
+          "想太多",
+          "難溝通",
+          "別鬧",
+          "別鬧了",
+          "你能不能別鬧",
+          "你又來了",
+          "你太敏感",
+          "你想太多",
+          "大驚小怪"
+        ],
+        "ja": [
+          "せいにする",
+          "君のせい",
+          "敏感すぎる",
+          "考えすぎ",
+          "話が通じない",
+          "騒ぐな",
+          "大げさ",
+          "敏感すぎ",
+          "またそれ",
+          "騒ぎすぎ"
+        ]
+      }
+    },
+    {
+      "id": "guilt",
+      "labels": {
+        "en": "Guilt",
+        "zh": "自责",
+        "zh-TW": "自責",
+        "ja": "罪悪感"
+      },
+      "aliases": {
+        "en": [
+          "my fault",
+          "guilt",
+          "sorry",
+          "i'm the problem",
+          "apologize",
+          "self-blame"
+        ],
+        "zh": [
+          "我的错",
+          "对不起",
+          "自责",
+          "内疚",
+          "我的问题",
+          "道歉"
+        ],
+        "zh-TW": [
+          "我的錯",
+          "對不起",
+          "自責",
+          "內疚",
+          "我的問題",
+          "道歉"
+        ],
+        "ja": [
+          "ごめん",
+          "自分のせい",
+          "申し訳ない",
+          "罪悪感",
+          "自責",
+          "謝る"
+        ]
+      }
+    },
+    {
+      "id": "nostalgia",
+      "labels": {
+        "en": "Nostalgia",
+        "zh": "回忆",
+        "zh-TW": "回憶",
+        "ja": "思い出"
+      },
+      "aliases": {
+        "en": [
+          "memory",
+          "remember",
+          "used to",
+          "that place",
+          "back then",
+          "nostalgia"
+        ],
+        "zh": [
+          "回忆",
+          "记得",
+          "那家店",
+          "以前",
+          "从前",
+          "共同记忆"
+        ],
+        "zh-TW": [
+          "回憶",
+          "記得",
+          "那家店",
+          "以前",
+          "從前",
+          "共同記憶"
+        ],
+        "ja": [
+          "思い出",
+          "覚えてる",
+          "あの店",
+          "昔",
+          "前は",
+          "懐かしい"
+        ]
+      }
+    },
+    {
+      "id": "politeness",
+      "labels": {
+        "en": "Politeness",
+        "zh": "体面",
+        "zh-TW": "體面",
+        "ja": "体面"
+      },
+      "aliases": {
+        "en": [
+          "wish you well",
+          "still friends",
+          "polite",
+          "graceful",
+          "hope you're happy",
+          "blessing"
+        ],
+        "zh": [
+          "祝福",
+          "希望你幸福",
+          "还是朋友",
+          "体面",
+          "祝你",
+          "客气"
+        ],
+        "zh-TW": [
+          "祝福",
+          "希望你幸福",
+          "還是朋友",
+          "體面",
+          "祝你",
+          "客氣"
+        ],
+        "ja": [
+          "幸せを願う",
+          "友達のまま",
+          "体面",
+          "丁寧",
+          "幸せになって",
+          "お祝い"
+        ]
+      }
+    },
+    {
+      "id": "space",
+      "labels": {
+        "en": "Space",
+        "zh": "空间",
+        "zh-TW": "空間",
+        "ja": "距離"
+      },
+      "aliases": {
+        "en": [
+          "space",
+          "distance",
+          "need time",
+          "alone",
+          "step back",
+          "breather"
+        ],
+        "zh": [
+          "空间",
+          "距离",
+          "需要时间",
+          "一个人",
+          "冷静一下",
+          "缓一缓"
+        ],
+        "zh-TW": [
+          "空間",
+          "距離",
+          "需要時間",
+          "一個人",
+          "冷靜一下",
+          "緩一緩"
+        ],
+        "ja": [
+          "距離",
+          "空間",
+          "時間がほしい",
+          "一人にして",
+          "冷却期間",
+          "間を置く"
+        ]
+      }
+    },
+    {
+      "id": "busy",
+      "labels": {
+        "en": "Busy",
+        "zh": "忙",
+        "zh-TW": "忙",
+        "ja": "忙しい"
+      },
+      "aliases": {
+        "en": [
+          "busy",
+          "stressed",
+          "no time",
+          "work",
+          "overwhelmed",
+          "tired",
+          "busy lately",
+          "really busy",
+          "too busy",
+          "swamped",
+          "no time lately"
+        ],
+        "zh": [
+          "忙",
+          "很忙",
+          "太忙",
+          "没空",
+          "压力大",
+          "累",
+          "工作",
+          "最近很忙",
+          "最近太忙",
+          "挺忙的",
+          "有点忙",
+          "忙工作",
+          "忙死了",
+          "没时间"
+        ],
+        "zh-TW": [
+          "忙",
+          "很忙",
+          "太忙",
+          "沒空",
+          "壓力大",
+          "累",
+          "工作",
+          "最近很忙",
+          "最近太忙",
+          "挺忙的",
+          "有點忙",
+          "忙工作",
+          "忙死了",
+          "沒時間"
+        ],
+        "ja": [
+          "忙しい",
+          "忙しくて",
+          "余裕がない",
+          "仕事",
+          "疲れた",
+          "時間がない",
+          "最近忙しい",
+          "ちょっと忙しい",
+          "仕事が忙しい",
+          "忙しくてごめん",
+          "時間が取れない"
+        ]
+      }
+    },
+    {
+      "id": "feelings-changed",
+      "labels": {
+        "en": "Feelings changed",
+        "zh": "感觉变了",
+        "zh-TW": "感覺變了",
+        "ja": "気持ちが変わった"
+      },
+      "aliases": {
+        "en": [
+          "feelings changed",
+          "lost feelings",
+          "no spark",
+          "don't feel the same",
+          "not in love"
+        ],
+        "zh": [
+          "感觉变了",
+          "没感觉了",
+          "不喜欢了",
+          "没心动了",
+          "感情淡了"
+        ],
+        "zh-TW": [
+          "感覺變了",
+          "沒感覺了",
+          "不喜歡了",
+          "沒心動了",
+          "感情淡了"
+        ],
+        "ja": [
+          "気持ちが変わった",
+          "好きじゃない",
+          "ときめかない",
+          "冷めた",
+          "恋愛感情がない"
+        ]
+      }
+    },
+    {
+      "id": "not-ready",
+      "labels": {
+        "en": "Not ready",
+        "zh": "没准备好",
+        "zh-TW": "沒準備好",
+        "ja": "準備できていない"
+      },
+      "aliases": {
+        "en": [
+          "not ready",
+          "wrong timing",
+          "not the right time",
+          "can't commit",
+          "need to figure myself out"
+        ],
+        "zh": [
+          "没准备好",
+          "时机不对",
+          "不适合",
+          "不能承诺",
+          "想先做自己"
+        ],
+        "zh-TW": [
+          "沒準備好",
+          "時機不對",
+          "不適合",
+          "不能承諾",
+          "想先做自己"
+        ],
+        "ja": [
+          "準備できていない",
+          "タイミングじゃない",
+          "向いてない",
+          "約束できない",
+          "自分を見つめたい"
+        ]
+      }
+    }
+  ]
+}

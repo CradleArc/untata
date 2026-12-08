@@ -1,0 +1,33 @@
+{
+  "name": "untata-reddit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/server/index.ts --outDir dist/server --emptyOutDir false",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "login": "devvit login",
+    "playtest": "npm run build && devvit playtest",
+    "upload": "npm run build && devvit upload",
+    "publish": "npm run build && devvit publish"
+  },
+  "dependencies": {
+    "@devvit/client": "latest",
+    "@devvit/web": "latest",
+    "@devvit/redis": "latest",
+    "hono": "latest",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "latest",
+    "devvit": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest"
+  }
+}

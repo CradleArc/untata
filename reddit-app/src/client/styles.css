@@ -1,0 +1,108 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #0b0b0c;
+  color: #f2efe9;
+}
+
+.app {
+  padding: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.question-bubble {
+  background: #1b1b1e;
+  border-radius: 14px;
+  padding: 20px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.answer-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 16px;
+  padding: 12px;
+  background: #161618;
+  color: #f2efe9;
+  border: 1px solid #3a3a3f;
+  border-radius: 8px;
+}
+
+.primary {
+  margin-top: 12px;
+  width: 100%;
+  padding: 12px;
+  background: #e0a256;
+  color: #17120a;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.primary:disabled {
+  opacity: 0.4;
+}
+
+.guess-hint {
+  margin: 18px 0 0;
+  color: #c9c2b8;
+}
+
+.guess-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.guess-picker button {
+  padding: 12px 4px;
+  background: #161618;
+  color: #f2efe9;
+  border: 1px solid #3a3a3f;
+  border-radius: 8px;
+}
+
+.guess-picker button.active {
+  background: #e0a256;
+  color: #17120a;
+}
+
+.locale-switch {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.locale-switch button {
+  padding: 4px 8px;
+  background: transparent;
+  color: #a8a29a;
+  border: 1px solid #3a3a3f;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.locale-switch button.active {
+  color: #f2efe9;
+  border-color: #e0a256;
+}
+
+.anonymous-note {
+  color: #8b857d;
+  font-size: 12px;
+}
+
+.result-card {
+  margin-top: 20px;
+  padding: 16px;
+  background: #161618;
+  border-radius: 10px;
+  font-size: 18px;
+}

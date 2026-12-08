@@ -13,7 +13,6 @@ export default function AskSurface({
   inputValue,
   onInputChange,
   onSubmit,
-  onStepTopic,
   countLabel,
   countNumber,
   countNumberIndex,
@@ -56,17 +55,6 @@ export default function AskSurface({
       </div>
 
       <div className="stage-top-meta">
-        <button
-          type="button"
-          className="stage-nav-arrow"
-          onClick={() => onStepTopic(-1)}
-          aria-label="Previous topic"
-          disabled={isExiting}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
         <span className="mirror-stat-pill">
           {countNumberIndex >= 0 ? (
             <>
@@ -82,17 +70,6 @@ export default function AskSurface({
             <span className="mirror-stat-label">{countLabel}</span>
           )}
         </span>
-        <button
-          type="button"
-          className="stage-nav-arrow"
-          onClick={() => onStepTopic(1)}
-          aria-label="Next topic"
-          disabled={isExiting}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
-        </button>
       </div>
 
       <div className="stage-interaction-block">

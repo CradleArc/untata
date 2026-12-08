@@ -418,7 +418,6 @@ export default function JuryStage({
           inputValue={inputValue}
           onInputChange={setInputValue}
           onSubmit={handleFormSubmit}
-          onStepTopic={handleStepTopic}
           countLabel={countLabel}
           countNumber={countNumber}
           countNumberIndex={countNumberIndex}

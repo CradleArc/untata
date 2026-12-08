@@ -71,6 +71,8 @@ export default function App({ lang = 'en', initialCaseId, initialDrawerOpen = fa
       <SiteHeader
         lang={lang}
         theme="dark"
+        activeCaseId={activeCaseId}
+        onSelectCase={handleSelectCase}
       />
       <main className="main-content">
         <JuryStage

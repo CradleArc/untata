@@ -420,3 +420,120 @@
   transform: translateY(-1px);
   box-shadow: 0 12px 30px -8px rgba(224, 162, 86, 0.7);
 }
+
+/* 左侧字标下的副题 */
+.site-mark-text {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.site-mark-sub {
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  color: var(--snow-40);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* 中央：期数下拉 */
+.site-issues {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.site-issues-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--snow-60);
+  white-space: nowrap;
+  transition: color 0.22s var(--ease-state);
+}
+
+.site-issues-trigger:hover,
+.site-issues-trigger[aria-expanded='true'] {
+  color: var(--accent-light);
+}
+
+.issues-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 90vw);
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: rgba(14, 20, 28, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(16px);
+}
+
+.issues-menu button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--snow-80);
+  transition: background 0.2s ease;
+}
+
+.issues-menu button:hover {
+  background: rgba(244, 239, 230, 0.05);
+}
+
+.issues-menu button.is-on {
+  background: rgba(224, 162, 86, 0.08);
+  color: var(--snow);
+}
+
+.issues-date {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+}
+
+.issues-q {
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .site-mark-sub {
+    display: none;
+  }
+  .site-issues {
+    position: static;
+    transform: none;
+    margin-left: auto;
+    margin-right: 12px;
+  }
+  .issues-menu {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+}
