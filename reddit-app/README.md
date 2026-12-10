@@ -1,6 +1,6 @@
-# Untata for Reddit
+# Untata Daily
 
-A daily game for r/untata. Each day one line is shown. Write the line you heard, guess how common it is, then see where the crowd landed. Your answer is matched to a hidden category and is never stored.
+A daily guessing game about the lines people hear in relationships. Each day one prompt appears. Write the exact line you heard, guess how common it is, then see where the room landed. Answers are matched to a hidden category; the text itself is never stored.
 
 ## Playing
 
@@ -8,7 +8,7 @@ Open the daily post in r/untata. Type the line you heard, choose a guess, and wa
 
 ## For moderators
 
-Install the app on your subreddit. The app posts once a day at 08:00 UTC. If the scheduled post does not appear, call `POST /internal/menu/post-today` inside the app.
+Install the app on your subreddit. The app posts once a day at 08:00 UTC. If the scheduled post does not appear, call `POST /internal/menu/post-create` inside the app.
 
 ## Setup
 
@@ -19,6 +19,14 @@ Requires Node 22 and a Devvit account.
     npm run playtest
 
 Set your subreddit name when playtest prompts for it.
+
+## Distribution
+
+This is a game, not a moderator tool. Devvit marks every app as an App; there is no config field that changes that label. To let other communities install it, publish it publicly after review:
+
+    npx devvit publish --public
+
+Public listing does not guarantee a place in Reddit's game surfaces. For game feedback, crosspost a gameplay post to r/GamesOnReddit with the Feedback flair.
 
 ## Checks
 

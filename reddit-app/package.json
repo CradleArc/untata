@@ -1,11 +1,11 @@
 {
-  "name": "untata-reddit",
-  "version": "0.1.0",
+  "name": "untata-daily",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/server/index.ts --outDir dist/server --emptyOutDir false",
+    "build": "vite build",
     "check": "tsc --noEmit",
     "test": "vitest run",
     "login": "devvit login",
@@ -14,9 +14,11 @@
     "publish": "npm run build && devvit publish"
   },
   "dependencies": {
-    "@devvit/client": "latest",
-    "@devvit/web": "latest",
-    "@devvit/redis": "latest",
+    "@devvit/client": "0.15.7",
+    "@devvit/redis": "0.15.7",
+    "@devvit/start": "^0.15.7",
+    "@devvit/web": "0.15.7",
+    "@hono/node-server": "^2.1.11",
     "hono": "latest",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -25,9 +27,10 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "latest",
-    "devvit": "latest",
+    "devvit": "0.15.7",
     "typescript": "latest",
     "vite": "latest",
     "vitest": "latest"
-  }
+  },
+  "license": "BSD-3-Clause"
 }

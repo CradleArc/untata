@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "untata-reddit",
+  "name": "untata-daily",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -12,7 +12,7 @@
   },
   "server": {
     "dir": "dist/server",
-    "entry": "index.js"
+    "entry": "index.cjs"
   },
   "permissions": {
     "redis": true,
@@ -25,5 +25,23 @@
         "cron": "0 8 * * *"
       }
     }
+  },
+  "dev": {
+    "subreddit": "untata_daily_dev"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Post today's question",
+        "description": "Create today's game post in this community",
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/post-create"
+      }
+    ]
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onPostDelete": "/internal/triggers/post-delete"
   }
 }
